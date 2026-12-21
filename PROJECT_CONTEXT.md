@@ -102,6 +102,14 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 | 2026-12-21 | Overflow horizontal de 26 px na landing em telas estreitas (442 px): os anéis decorativos `.hero__rings` (503 px, `position: absolute`) ultrapassavam a viewport; `body` tinha `overflow-x: hidden`, mas o `scrollWidth` do documento ainda crescia. | Adicionado `overflow-x: clip` ao `html` em `src/styles/base.css`; `scrollWidth` passou a igualar a largura da viewport em todas as rotas testadas. |
 | 2026-12-21 | Console 404 em `/api/lists/13` após excluir uma lista: o React Query ainda refaz a consulta da lista apagada antes do redirecionamento para `/listas`. | Esperado (recurso deixou de existir); sem ação. |
 
+## Deploy na Vercel (2026-12-21)
+
+- **Alvo:** plano gratuito (Hobby) — frontend estático pela CDN + **uma** função serverless para toda a API (`api/index.mjs`), invocada por rewrite (`vercel.json`).
+- **Camada de dados no serverless:** SQLite em `/tmp/sulco.db`; a cada **cold start** o banco é reconstruído com `database/schema.sql` + `data/albums.json` (via `importCatalog`) + seed social (`seedSocial`). Enquanto a instância está quente, dados de usuários persistem; ao ser reciclada, volta ao estado demo. `marina / sulco1234` sempre funciona.
+- **Arquivos-chave:** `vercel.json` (build/output/rewrites/`includeFiles: {data/**,database/**}`/`maxDuration 30`), `api/index.mjs` (entry), `server/paths.mjs` (resolver de raiz robusto — o bundle invalida `import.meta.url`), `server/app.mjs` (`createApp` compartilhado), `server/db.mjs` (raiz via resolver + `/tmp` no Vercel), `scripts/import-catalog.mjs` (raiz via resolver).
+- **Verificação local:** simulação de cold start com banco novo em diretório temporário e cwd fora do projeto — catálogo 40, seed 12 usuários, login marina, diário/feed/busca/transparência ok; `npm test` 27/27; `tsc --noEmit`; `npm run build`; `npm start` (SPA + assets + API) ok.
+- **Limitação:** plano Hobby tem disco efêmero; para persistência real, trocar a camada de dados por banco gerenciado (Turso/Neon) — mudança futura, fora do escopo atual.
+
 ## Próximas tarefas
 
 1. **Spotify:** obter link direto de playlist/álbum/coleção do usuário (ou credenciais da Web API) para preencher `spotify_url`/`spotify_id` com verificação e mudar `spotify_url_status`; enquanto isso, manter a limitação visível.

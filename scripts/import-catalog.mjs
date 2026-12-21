@@ -26,8 +26,8 @@ import {
   slugify,
 } from './catalog-lib.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(__dirname, '..');
+// Raiz robusta (funciona localmente e no bundle serverless da Vercel).
+import { ROOT } from '../server/paths.mjs';
 
 function parseArgs(argv) {
   const args = { reportOnly: false, overrideManual: false, quiet: false };

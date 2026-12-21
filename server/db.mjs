@@ -1,11 +1,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { ROOT } from './paths.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-export const ROOT = path.resolve(__dirname, '..');
-export const DEFAULT_DB_PATH = process.env.SULCO_DB_PATH || path.join(ROOT, 'database', 'sulco.db');
+export { ROOT };
+// Em serverless (Vercel) o sistema de arquivos do projeto é somente leitura;
+// o único diretório gravável é /tmp, reconstruído a cada cold start.
+export const DEFAULT_DB_PATH =
+  process.env.SULCO_DB_PATH ||
+  (process.env.VERCEL ? '/tmp/sulco.db' : path.join(ROOT, 'database', 'sulco.db'));
 export const SCHEMA_PATH = path.join(ROOT, 'database', 'schema.sql');
 export const CATALOG_PATH = path.join(ROOT, 'data', 'albums.json');
 

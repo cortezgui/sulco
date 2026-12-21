@@ -3,6 +3,19 @@
 Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato segue, de modo simplificado,
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2026-12-21] — Deploy na Vercel (plano gratuito / Hobby)
+
+### Adicionado
+- Suporte a deploy serverless gratuito na Vercel: `vercel.json` (build Vite, saída `dist/`, rewrite `/api/*` → função, fallback SPA, `includeFiles` de `data/**` e `database/**`, `maxDuration` 30 s) e `api/index.mjs` (entrypoint que reconstrói o SQLite em `/tmp` a cada cold start a partir dos arquivos versionados: schema + catálogo + seed social).
+- `server/paths.mjs`: resolver robusto da raiz do projeto (procura `data/albums.json` + `database/schema.sql` a partir do cwd e da localização do bundle), necessário porque o empacotamento serverless invalida `import.meta.url` como referência de diretório.
+- `server/app.mjs`: `createApp(db, { distDir })` extraído do servidor local e reutilizado pela função serverless (`distDir: null` = modo somente API).
+- `engines.node` fixado em `22.x` (runtime da Vercel com `node:sqlite` nativo e sem flag) e `.vercel/` adicionado ao `.gitignore`.
+- Seção “Deploy na Vercel” no README com limitações do plano gratuito.
+
+### Observações
+- Testado localmente por simulação de cold start (banco novo em diretório temporário, cwd fora do projeto): importação de 40 álbuns, seed de 12 usuários, login demo, diário, feed, busca e transparência respondendo; `npm test` 27/27, `tsc --noEmit` e `npm run build` ok; servidor local (`npm start`) verificado após o refactor.
+- Limitação registrada: no plano gratuito o disco é efêmero — dados criados por usuários persistem só enquanto a função está quente; a conta demo `marina / sulco1234` sempre funciona porque o banco é reconstruído a cada cold start.
+
 ## [2026-12-21] — Entrega inicial completa
 
 ### Adicionado — Análise e catálogo

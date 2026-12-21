@@ -85,6 +85,32 @@ npm run build && npm start   # produção: build do frontend + Express servindo 
 | `npm run catalog:fetch` | Sincroniza via APIs públicas autorizadas respeitando precedência (`-- --slug=blue --dry-run` para testar) |
 | `npm test` | Roda os 27 testes (`node --test tests/*.test.mjs`) |
 
+## Deploy na Vercel (plano gratuito / Hobby)
+
+O Sulco roda no plano gratuito da Vercel: o frontend estático (build do Vite) sai direto da CDN e toda a API
+vira **uma função serverless** (`api/index.mjs`) invocada por rewrite.
+
+| Arquivo | Papel |
+|---|---|
+| `vercel.json` | Build do Vite com saída em `dist/`; `/api/*` reescrito para a função `api/index.mjs`; demais caminhos caem no SPA (`index.html`); `includeFiles` empacota `data/**` e `database/**` dentro da função; `maxDuration: 30s`. |
+| `api/index.mjs` | Entrypoint serverless: abre o SQLite em `/tmp` e, a cada **cold start**, reconstrói o banco a partir dos arquivos versionados (`database/schema.sql` + `data/albums.json` + seed social). |
+| `server/paths.mjs` | Resolver robusto da raiz do projeto (o bundle serverless perde `import.meta.url` como referência de diretório). |
+| `server/app.mjs` | `createApp(db)` compartilhado entre o servidor local (`server/index.mjs`) e a função serverless. |
+
+```bash
+npm i -g vercel        # uma vez
+vercel login           # autentica no navegador
+vercel env add COOKIE_SECURE production   # valor: true (cookie Secure no HTTPS)
+vercel deploy --prod
+```
+
+- O plano gratuito tem **disco efêmero**: enquanto a função permanece quente, cadastros, listas e audições
+  persistem; quando a instância é reciclada, o banco volta ao estado de demonstração (catálogo + 12 perfis
+  sintéticos; a conta `marina / sulco1234` sempre funciona). Para persistência real seria necessário um banco
+  gerenciado (ex.: Turso/Neon) trocando a camada de dados.
+- Limites do plano Hobby: 100 GB-h de execução/mês, funções com até 60 s e 1 GB de memória, SSL grátis em
+  `*.vercel.app` — mais que suficiente para demonstração.
+
 ## Conta demo e dados
 
 - **Usuários:** 12 perfis sintéticos (a conta demo é `marina`, “Marina Duarte”). Todos com senha `sulco1234`.
@@ -98,6 +124,8 @@ npm run build && npm start   # produção: build do frontend + Express servindo 
 ## Estrutura de pastas
 
 ```
+api/
+  index.mjs                # função serverless da Vercel (cold start reconstrói /tmp/sulco.db)
 database/
   schema.sql               # tabelas do catálogo externo + tabelas de usuários/interações
   sulco.db                 # banco SQLite local (gerado; não versionado)
@@ -115,7 +143,8 @@ scripts/
   reset-db.mjs             # reset do banco + import + seed social
   seed-social.mjs          # dados sociais sintéticos (12 usuários)
 server/
-  index.mjs                # Express, estáticos de dist/, fallback SPA
+  app.mjs                  # createApp(db) compartilhado entre local e serverless
+  index.mjs                # servidor local: createApp + listen (estáticos de dist/, fallback SPA)
   api.mjs                  # rotas /api/*
   auth.mjs                 # sessão, scrypt, cookies
   helpers.mjs              # consultas, agregações, mapeamento de álbuns

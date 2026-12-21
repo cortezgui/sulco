@@ -10,3 +10,4 @@ database/*.sqlite
 Thumbs.db
 .vite/
 coverage/
+.vercel/
