@@ -1,0 +1,623 @@
+/* ═══════════════════════════════════════════════════════════════
+   SULCO — Responsividade
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1280px) {
+  .album-layout,
+  .feed-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .album-layout__side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .feed-layout__side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (max-width: 1080px) {
+  :root {
+    --sidebar-w: 224px;
+  }
+  .content {
+    padding: 28px 26px 34px;
+  }
+  .topbar {
+    padding: 0 26px;
+  }
+  .site-footer {
+    padding: 26px 26px 28px;
+  }
+  .hero {
+    gap: 30px;
+  }
+  .hero__art {
+    min-height: 480px;
+  }
+  .profile-overview__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spotlight-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .spotlight-card__body {
+    padding: 14px;
+    gap: 9px;
+  }
+}
+
+/* ───────────────────────── Shell sem sidebar ───────────────────────── */
+
+@media (max-width: 960px) {
+  .sidebar {
+    display: none;
+  }
+  .app-main {
+    margin-left: 0;
+  }
+  .topbar {
+    height: 64px;
+    gap: 12px;
+    padding: 0 18px;
+  }
+  .topbar__mobile-brand {
+    display: block;
+  }
+  .topbar__mobile-brand .logo__word {
+    font-size: 1.3rem;
+  }
+  .topbar__cta,
+  .topbar__login {
+    display: none;
+  }
+  .content {
+    padding: 24px 20px 100px;
+  }
+  .site-footer {
+    margin-top: 24px;
+    padding: 24px 20px 104px;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    z-index: 40;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px;
+    border-radius: 22px;
+    border: 1px solid var(--line-strong);
+    background: rgba(24, 21, 18, 0.92);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+  }
+  .mobile-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 2px 7px;
+    border-radius: 16px;
+    color: var(--muted);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease;
+  }
+  .mobile-nav__item:hover {
+    color: var(--cream);
+  }
+  .mobile-nav__item.is-active {
+    color: var(--coral);
+    background: var(--coral-soft);
+  }
+
+  .toast-stack {
+    bottom: 92px;
+    right: 16px;
+  }
+}
+
+/* ───────────────────────── Tablets ───────────────────────── */
+
+@media (max-width: 880px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+    padding-top: 0;
+  }
+  .hero__copy {
+    max-width: 640px;
+  }
+  .hero__title {
+    font-size: clamp(2.7rem, 9vw, 4.4rem);
+  }
+  .hero__art {
+    min-height: 0;
+    max-width: 520px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 6px 26px;
+  }
+  .hero__float--list {
+    left: 0;
+  }
+  .hero__float--quote {
+    right: 0;
+    bottom: -2%;
+  }
+
+  .section {
+    margin-top: 52px;
+  }
+  .section__head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .page-head {
+    margin-bottom: 22px;
+  }
+
+  .spotlight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spotlight-card {
+    flex-direction: row;
+  }
+  .spotlight-card__cover {
+    flex: 0 0 42%;
+    aspect-ratio: auto;
+    min-height: 190px;
+  }
+  .spotlight-card__body {
+    padding: 18px;
+  }
+
+  .reviews-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .album-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-bottom: 28px;
+  }
+  .album-hero__art {
+    max-width: 320px;
+    margin: 8px auto 0;
+  }
+  .album-hero__info {
+    align-items: flex-start;
+  }
+  .album-layout__side,
+  .feed-layout__side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .list-hero__mosaic {
+    max-width: 250px;
+    margin: 0 auto;
+  }
+
+  .stats-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+  }
+  .auth-aside {
+    display: none;
+  }
+  .auth-card {
+    padding: 26px 22px 30px;
+  }
+
+  .profile-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .profile-stats > div:nth-child(4) {
+    border-right: 0;
+  }
+  .profile-stats > div:nth-child(n + 5) {
+    border-top: 1px solid var(--line);
+  }
+  .profile-hero__banner {
+    height: 96px;
+  }
+}
+
+/* ───────────────────────── Celulares grandes ───────────────────────── */
+
+@media (max-width: 680px) {
+  .content {
+    padding: 20px 16px 100px;
+  }
+  .topbar {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .topbar__mobile-brand .logo__word {
+    display: none;
+  }
+  .search-form {
+    padding-left: 12px;
+  }
+  .search-form__submit {
+    display: none;
+  }
+  .site-footer {
+    padding: 22px 16px 106px;
+    flex-direction: column;
+  }
+
+  .display-xl {
+    font-size: clamp(2rem, 9.4vw, 2.7rem);
+  }
+  .display-lg {
+    font-size: clamp(1.7rem, 7.4vw, 2.2rem);
+  }
+  .lead {
+    font-size: 0.98rem;
+  }
+
+  .hero__title {
+    font-size: clamp(2.45rem, 12.4vw, 3.4rem);
+  }
+  .hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .hero__actions .btn,
+  .hero__actions .ghost-btn {
+    flex: 1 1 auto;
+  }
+  .hero__cover-caption {
+    bottom: 2%;
+  }
+  .hero__float--list {
+    display: none;
+  }
+  .hero__float--rating {
+    top: 0;
+  }
+  .hero__float--quote {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    max-width: none;
+    margin: 8px 0 0 18%;
+  }
+
+  .spotlight-card {
+    flex-direction: column;
+  }
+  .spotlight-card__cover {
+    flex: none;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .cta-band {
+    padding: 24px 20px;
+    border-radius: 22px;
+    margin-top: 48px;
+  }
+  .cta-band__actions {
+    width: 100%;
+  }
+  .cta-band__actions .btn,
+  .cta-band__actions .ghost-btn {
+    flex: 1 1 auto;
+  }
+
+  .album-grid,
+  .album-grid--landing,
+  .skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 13px;
+  }
+  .album-card__title {
+    font-size: 0.95rem;
+  }
+  .album-card__artist {
+    font-size: 0.8rem;
+  }
+  .album-card__sub {
+    font-size: 0.62rem;
+  }
+  .album-card__overlay {
+    display: none;
+  }
+  .album-card__cover-link::before {
+    display: none;
+  }
+
+  .filter-panel {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .filter-search {
+    flex-basis: 100%;
+  }
+  .filter-select {
+    flex: 1 1 140px;
+  }
+  .filter-select select {
+    width: 100%;
+  }
+
+  .panel {
+    padding: 18px 15px;
+    border-radius: 18px;
+    gap: 14px;
+  }
+
+  .album-hero__art {
+    max-width: 250px;
+  }
+  .album-hero__title {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+  .album-hero__actions {
+    width: 100%;
+  }
+  .album-hero__actions .btn,
+  .album-hero__actions .toggle-btn,
+  .album-hero__actions .ghost-btn {
+    flex: 1 1 auto;
+  }
+  .tracklist__row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 10px 2px;
+  }
+  .meta-list > div {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-list dd {
+    max-width: none;
+    text-align: left;
+  }
+
+  .artist-hero__stats {
+    gap: 14px;
+  }
+  .artist-hero__stats > div {
+    padding-left: 12px;
+  }
+  .artist-hero__stats dd {
+    font-size: 1.45rem;
+  }
+
+  .list-row {
+    grid-template-columns: 30px 56px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 2px;
+  }
+  .list-row__cover {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+  }
+  .list-row__controls {
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+    margin-top: -4px;
+  }
+  .list-row__controls .icon-btn {
+    width: 34px;
+    height: 34px;
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--line);
+  }
+  .list-row__pos--ranked {
+    font-size: 1.3rem;
+  }
+
+  .feed-row .entry-card,
+  .feed-row__list {
+    margin-left: 0;
+  }
+  .feed-row__list {
+    max-width: none;
+  }
+  .entry-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .entry-card__review {
+    font-size: 0.9rem;
+  }
+
+  .user-grid,
+  .user-grid--wide,
+  .list-grid,
+  .artist-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diary-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .diary-summary__item strong {
+    font-size: 1.45rem;
+  }
+  .community-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .community-stats strong {
+    font-size: 1.35rem;
+  }
+
+  .big-search {
+    padding: 6px 6px 6px 14px;
+    gap: 7px;
+  }
+  .big-search > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .big-search input {
+    font-size: 0.92rem;
+  }
+  .big-search .btn {
+    padding: 9px 14px;
+    font-size: 0.84rem;
+  }
+
+  .profile-hero {
+    border-radius: 22px;
+  }
+  .profile-hero__body {
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 16px 18px;
+  }
+  .profile-hero__avatar {
+    margin-top: -42px;
+  }
+  .profile-hero__avatar .avatar--xl {
+    width: 82px;
+    height: 82px;
+    font-size: 1.7rem;
+  }
+  .profile-hero__info {
+    padding-top: 0;
+    width: 100%;
+  }
+  .profile-hero__names {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .profile-stats > div {
+    border-right: 1px solid var(--line);
+    border-top: 1px solid var(--line);
+    padding: 12px 14px;
+  }
+  .profile-stats > div:nth-child(odd) {
+    border-left: 0;
+  }
+  .profile-stats > div:nth-child(even) {
+    border-right: 0;
+  }
+  .profile-stats > div:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .profile-stats dd {
+    font-size: 1.35rem;
+  }
+
+  .metric-grid,
+  .metric-grid--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .metric-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .metric-card__value {
+    font-size: 1.55rem;
+  }
+  .metric-card__value--sm {
+    font-size: 0.98rem;
+  }
+  .insight-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar-chart {
+    height: 180px;
+  }
+
+  .transparency-page .page-head .button-row {
+    margin-top: 4px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+  .modal {
+    max-height: calc(100dvh - 20px);
+    border-radius: 22px;
+  }
+  .modal__head {
+    padding: 18px 18px 12px;
+  }
+  .modal__body {
+    padding: 4px 18px 20px;
+  }
+  .modal__title {
+    font-size: 1.25rem;
+  }
+  .form-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .log-form__buttons {
+    width: 100%;
+  }
+  .log-form__buttons .btn,
+  .log-form__buttons .ghost-btn {
+    flex: 1 1 auto;
+  }
+  .save-list__create-row {
+    flex-wrap: wrap;
+  }
+  .save-list__create-row .btn {
+    flex: 1 1 auto;
+  }
+
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: 88px;
+    width: auto;
+  }
+
+  .page-loader {
+    padding: 64px 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .mobile-nav__item {
+    font-size: 0.58rem;
+  }
+  .hero__stats {
+    gap: 12px;
+  }
+  .diary-summary,
+  .community-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .metric-grid,
+  .metric-grid--five {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

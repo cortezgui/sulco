@@ -1,0 +1,3436 @@
+{
+  "generated_at": "2026-12-21T21:46:15.575Z",
+  "total_albums": 40,
+  "total_tracks": 506,
+  "total_duration_ms": 117193000,
+  "coverage": {
+    "album_title": 40,
+    "original_title": 0,
+    "featured_artists": 1,
+    "release_date": 40,
+    "edition_title": 1,
+    "edition_release_date": 40,
+    "cover_url": 40,
+    "cover_source": 40,
+    "genre_sources": 40,
+    "track_count": 40,
+    "total_duration_ms": 40,
+    "record_type": 40,
+    "label": 40,
+    "country": 40,
+    "catalog_number": 33,
+    "barcode": 40,
+    "spotify_url": 0,
+    "spotify_id": 0,
+    "spotify_url_status": 40,
+    "deezer_id": 40,
+    "deezer_url": 40,
+    "itunes_id": 32,
+    "itunes_url": 32,
+    "musicbrainz_release_id": 40,
+    "musicbrainz_release_group_id": 40,
+    "musicbrainz_url": 40,
+    "sources": 40,
+    "verified_at": 40,
+    "editorial_note": 40,
+    "editorial_pick": 40,
+    "data_quality": 40
+  },
+  "missing": {
+    "album_title": [],
+    "original_title": [
+      "kind-of-blue",
+      "a-love-supreme",
+      "getz-gilberto",
+      "os-mutantes",
+      "tropicalia",
+      "abbey-road",
+      "blue",
+      "construcao",
+      "clube-da-esquina",
+      "acabou-chorare",
+      "transa",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "tabua-de-esmeralda",
+      "fruto-proibido",
+      "cartola-1976",
+      "songs-in-the-key-of-life",
+      "rumours",
+      "thriller",
+      "purple-rain",
+      "hounds-of-love",
+      "dois",
+      "homogenic",
+      "ok-computer",
+      "miseducation",
+      "bocanada",
+      "afrociberdelia",
+      "sobrevivendo-no-inferno",
+      "discovery",
+      "ventura",
+      "madvillainy",
+      "back-to-black",
+      "to-pimp-a-butterfly",
+      "blonde",
+      "el-mal-querer",
+      "amarelo",
+      "fetch-the-bolt-cutters",
+      "de-primeira",
+      "renaissance",
+      "brat"
+    ],
+    "featured_artists": [
+      "kind-of-blue",
+      "a-love-supreme",
+      "os-mutantes",
+      "tropicalia",
+      "abbey-road",
+      "blue",
+      "construcao",
+      "clube-da-esquina",
+      "acabou-chorare",
+      "transa",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "tabua-de-esmeralda",
+      "fruto-proibido",
+      "cartola-1976",
+      "songs-in-the-key-of-life",
+      "rumours",
+      "thriller",
+      "purple-rain",
+      "hounds-of-love",
+      "dois",
+      "homogenic",
+      "ok-computer",
+      "miseducation",
+      "bocanada",
+      "afrociberdelia",
+      "sobrevivendo-no-inferno",
+      "discovery",
+      "ventura",
+      "madvillainy",
+      "back-to-black",
+      "to-pimp-a-butterfly",
+      "blonde",
+      "el-mal-querer",
+      "amarelo",
+      "fetch-the-bolt-cutters",
+      "de-primeira",
+      "renaissance",
+      "brat"
+    ],
+    "release_date": [],
+    "edition_title": [
+      "kind-of-blue",
+      "a-love-supreme",
+      "getz-gilberto",
+      "os-mutantes",
+      "tropicalia",
+      "blue",
+      "construcao",
+      "clube-da-esquina",
+      "acabou-chorare",
+      "transa",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "tabua-de-esmeralda",
+      "fruto-proibido",
+      "cartola-1976",
+      "songs-in-the-key-of-life",
+      "rumours",
+      "thriller",
+      "purple-rain",
+      "hounds-of-love",
+      "dois",
+      "homogenic",
+      "ok-computer",
+      "miseducation",
+      "bocanada",
+      "afrociberdelia",
+      "sobrevivendo-no-inferno",
+      "discovery",
+      "ventura",
+      "madvillainy",
+      "back-to-black",
+      "to-pimp-a-butterfly",
+      "blonde",
+      "el-mal-querer",
+      "amarelo",
+      "fetch-the-bolt-cutters",
+      "de-primeira",
+      "renaissance",
+      "brat"
+    ],
+    "edition_release_date": [],
+    "cover_url": [],
+    "cover_source": [],
+    "genre_sources": [],
+    "track_count": [],
+    "total_duration_ms": [],
+    "record_type": [],
+    "label": [],
+    "country": [],
+    "catalog_number": [
+      "fruto-proibido",
+      "to-pimp-a-butterfly",
+      "blonde",
+      "el-mal-querer",
+      "amarelo",
+      "de-primeira",
+      "brat"
+    ],
+    "barcode": [],
+    "spotify_url": [
+      "kind-of-blue",
+      "a-love-supreme",
+      "getz-gilberto",
+      "os-mutantes",
+      "tropicalia",
+      "abbey-road",
+      "blue",
+      "construcao",
+      "clube-da-esquina",
+      "acabou-chorare",
+      "transa",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "tabua-de-esmeralda",
+      "fruto-proibido",
+      "cartola-1976",
+      "songs-in-the-key-of-life",
+      "rumours",
+      "thriller",
+      "purple-rain",
+      "hounds-of-love",
+      "dois",
+      "homogenic",
+      "ok-computer",
+      "miseducation",
+      "bocanada",
+      "afrociberdelia",
+      "sobrevivendo-no-inferno",
+      "discovery",
+      "ventura",
+      "madvillainy",
+      "back-to-black",
+      "to-pimp-a-butterfly",
+      "blonde",
+      "el-mal-querer",
+      "amarelo",
+      "fetch-the-bolt-cutters",
+      "de-primeira",
+      "renaissance",
+      "brat"
+    ],
+    "spotify_id": [
+      "kind-of-blue",
+      "a-love-supreme",
+      "getz-gilberto",
+      "os-mutantes",
+      "tropicalia",
+      "abbey-road",
+      "blue",
+      "construcao",
+      "clube-da-esquina",
+      "acabou-chorare",
+      "transa",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "tabua-de-esmeralda",
+      "fruto-proibido",
+      "cartola-1976",
+      "songs-in-the-key-of-life",
+      "rumours",
+      "thriller",
+      "purple-rain",
+      "hounds-of-love",
+      "dois",
+      "homogenic",
+      "ok-computer",
+      "miseducation",
+      "bocanada",
+      "afrociberdelia",
+      "sobrevivendo-no-inferno",
+      "discovery",
+      "ventura",
+      "madvillainy",
+      "back-to-black",
+      "to-pimp-a-butterfly",
+      "blonde",
+      "el-mal-querer",
+      "amarelo",
+      "fetch-the-bolt-cutters",
+      "de-primeira",
+      "renaissance",
+      "brat"
+    ],
+    "spotify_url_status": [],
+    "deezer_id": [],
+    "deezer_url": [],
+    "itunes_id": [
+      "tropicalia",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "homogenic",
+      "madvillainy",
+      "blonde",
+      "fetch-the-bolt-cutters",
+      "brat"
+    ],
+    "itunes_url": [
+      "tropicalia",
+      "dark-side-of-the-moon",
+      "tim-maia-1973",
+      "homogenic",
+      "madvillainy",
+      "blonde",
+      "fetch-the-bolt-cutters",
+      "brat"
+    ],
+    "musicbrainz_release_id": [],
+    "musicbrainz_release_group_id": [],
+    "musicbrainz_url": [],
+    "sources": [],
+    "verified_at": [],
+    "editorial_note": [],
+    "editorial_pick": [],
+    "data_quality": []
+  },
+  "genre_counts": {
+    "MPB": 11,
+    "Rock": 11,
+    "Pop": 6,
+    "R&B": 6,
+    "Art Pop": 6,
+    "Eletrônico": 5,
+    "Hip Hop": 5,
+    "Pop Rock": 4,
+    "Soul": 4,
+    "Funk": 4,
+    "Rock Alternativo": 4,
+    "Jazz": 3,
+    "Rock Psicodélico": 3,
+    "Art Rock": 3,
+    "Samba": 3,
+    "Dance-Pop": 3,
+    "Bossa Nova": 2,
+    "Tropicália": 2,
+    "Trip Hop": 2,
+    "Neo Soul": 2,
+    "Rap Nacional": 2,
+    "Jazz Rap": 2,
+    "R&B Alternativo": 2,
+    "Cool Jazz": 1,
+    "Modal Jazz": 1,
+    "Free Jazz": 1,
+    "Spiritual Jazz": 1,
+    "Samba-Jazz": 1,
+    "Pop Psicodélico": 1,
+    "Folk": 1,
+    "Singer-Songwriter": 1,
+    "Rock Progressivo": 1,
+    "Samba Rock": 1,
+    "Glam Rock": 1,
+    "Soft Rock": 1,
+    "Synth-Pop": 1,
+    "Baroque Pop": 1,
+    "Alternativo": 1,
+    "Afrobeat": 1,
+    "Manguebeat": 1,
+    "French House": 1,
+    "Dance": 1,
+    "Indie Rock": 1,
+    "Underground Hip Hop": 1,
+    "Pop Soul": 1,
+    "Conscious Hip Hop": 1,
+    "Flamenco": 1,
+    "Indie Pop": 1,
+    "House": 1,
+    "Hyperpop": 1,
+    "Club": 1
+  },
+  "decade_counts": {
+    "1950": 1,
+    "1960": 5,
+    "1970": 12,
+    "1980": 4,
+    "1990": 6,
+    "2000": 4,
+    "2010": 4,
+    "2020": 4
+  },
+  "duplicates": [],
+  "validation_errors": [],
+  "editorial_picks": [
+    "kind-of-blue",
+    "getz-gilberto",
+    "tropicalia",
+    "blue",
+    "construcao",
+    "clube-da-esquina",
+    "tabua-de-esmeralda",
+    "cartola-1976",
+    "sobrevivendo-no-inferno",
+    "madvillainy",
+    "blonde",
+    "de-primeira"
+  ],
+  "sources_used": [
+    "api.deezer.com",
+    "itunes.apple.com",
+    "music.apple.com",
+    "musicbrainz.org",
+    "www.deezer.com"
+  ],
+  "albums": [
+    {
+      "slug": "kind-of-blue",
+      "title": "Kind of Blue",
+      "artists": [
+        "Miles Davis"
+      ],
+      "release_date": "1959-08-17",
+      "tracks": 5,
+      "genres": [
+        "Jazz",
+        "Cool Jazz",
+        "Modal Jazz"
+      ],
+      "label": "Columbia",
+      "country": "US",
+      "musicbrainz_release_id": "79ed3ff2-1b33-3245-8755-947554bc8b3d",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/1441464",
+        "https://api.deezer.com/album/1441464/tracks",
+        "https://www.deezer.com/album/1441464",
+        "https://itunes.apple.com/lookup?id=268443092&country=us&entity=song",
+        "https://music.apple.com/us/album/kind-of-blue/268443092",
+        "https://musicbrainz.org/ws/2/release-group/8e8a594f-2175-38c7-a871-abb68ec363e7?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/8e8a594f-2175-38c7-a871-abb68ec363e7",
+        "https://musicbrainz.org/release/79ed3ff2-1b33-3245-8755-947554bc8b3d"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "kind of blue|miles davis|1959",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Tracklist e capa vêm da edição digital da Deezer (rel. 2021-05-01, selo Columbia); a data de 1959-08-17 é a do lançamento original.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2021-05-01"
+              },
+              {
+                "source": "itunes",
+                "value": "1959-08-17"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1959-08-17"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1959-08-17), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "a-love-supreme",
+      "title": "A Love Supreme",
+      "artists": [
+        "John Coltrane"
+      ],
+      "release_date": "1965-01-01",
+      "tracks": 4,
+      "genres": [
+        "Jazz",
+        "Free Jazz",
+        "Spiritual Jazz"
+      ],
+      "label": "impulse!",
+      "country": "US",
+      "musicbrainz_release_id": "0b7255e0-a35a-3821-b13e-213388c2eac9",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/215745",
+        "https://api.deezer.com/album/215745/tracks",
+        "https://www.deezer.com/album/215745",
+        "https://itunes.apple.com/lookup?id=1440713018&country=us&entity=song",
+        "https://music.apple.com/us/album/a-love-supreme/1440713018",
+        "https://musicbrainz.org/ws/2/release-group/77cf47ba-58cd-3f3d-a5f9-79bf89860421?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/77cf47ba-58cd-3f3d-a5f9-79bf89860421",
+        "https://musicbrainz.org/release/0b7255e0-a35a-3821-b13e-213388c2eac9"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "a love supreme|john coltrane|1965",
+        "release_date_rule": "rg-month+itunes",
+        "release_date_precision": "month",
+        "edition_note": "A Deezer traz a edição com 4 faixas (com \"Psalm\" separada); o LP original de 1965 tinha 3 faixas (Part I–III, com Psalm no fim de \"Pursuance\"). O release canônico do MusicBrainz é a edição de 2002 (impulse!, 4 faixas).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2016-05-06"
+              },
+              {
+                "source": "itunes",
+                "value": "1965-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1965-01"
+              }
+            ],
+            "resolution": "MusicBrainz e iTunes concordam no mês (1965-01); data preenchida como 1965-01-01 com precision: month (dia 01 é aproximação)."
+          },
+          {
+            "field": "track_count",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "4"
+              },
+              {
+                "source": "itunes",
+                "value": "4"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "3 (LP original de 1965)"
+              }
+            ],
+            "resolution": "Mantida a tracklist da edição digital da Deezer (4 faixas, com \"Psalm\" como faixa própria); o LP original trazia 3 faixas."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "getz-gilberto",
+      "title": "Getz/Gilberto",
+      "artists": [
+        "Stan Getz",
+        "João Gilberto"
+      ],
+      "release_date": "1964-03-01",
+      "tracks": 10,
+      "genres": [
+        "Bossa Nova",
+        "Jazz",
+        "Samba-Jazz"
+      ],
+      "label": "Verve",
+      "country": "XE",
+      "musicbrainz_release_id": "15a552ea-29c2-4aec-b300-d7ccef88410a",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/184476372",
+        "https://api.deezer.com/album/184476372/tracks",
+        "https://www.deezer.com/album/184476372",
+        "https://itunes.apple.com/lookup?id=1422655717&country=us&entity=song",
+        "https://music.apple.com/us/album/getz-gilberto/1422655717",
+        "https://musicbrainz.org/ws/2/release-group/b248d212-aace-3c3e-a23d-e13aaac1f87a?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/b248d212-aace-3c3e-a23d-e13aaac1f87a",
+        "https://musicbrainz.org/release/15a552ea-29c2-4aec-b300-d7ccef88410a"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "getz gilberto|stan getz|1964",
+        "release_date_rule": "rg-month+itunes",
+        "release_date_precision": "month",
+        "edition_note": "A Deezer traz a edição \"Verve Master Edition\" (rel. 2016-10-14, 10 faixas: as 8 do LP original de 1964 mais duas versões alternativas de \"The Girl from Ipanema\" e \"Corcovado\"). O release canônico do MusicBrainz é uma edição em CD de 1997 (10 faixas, Europa), usada para selo, país e código de catálogo.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2016-10-14"
+              },
+              {
+                "source": "itunes",
+                "value": "1964-03-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1964-03"
+              }
+            ],
+            "resolution": "MusicBrainz e iTunes concordam no mês (1964-03); data preenchida como 1964-03-01 com precision: month (dia 01 é aproximação)."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Stan Getz; João Gilberto"
+              },
+              {
+                "source": "itunes",
+                "value": "Stan Getz & João Gilberto"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Stan Getz / João Gilberto featuring Antônio Carlos Jobim"
+              }
+            ],
+            "resolution": "Stan Getz e João Gilberto como artistas principais; Antônio Carlos Jobim como convidado (featured_artists), conforme o crédito do MusicBrainz."
+          },
+          {
+            "field": "track_count",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "10"
+              },
+              {
+                "source": "itunes",
+                "value": "8"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "8 (LP de 1964) / 10 (CD de 1997)"
+              }
+            ],
+            "resolution": "Mantida a tracklist da Deezer (edição Verve Master Edition, 10 faixas, com duas versões alternativas); o LP original e o iTunes têm 8 faixas."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "os-mutantes",
+      "title": "Os Mutantes",
+      "artists": [
+        "Os Mutantes"
+      ],
+      "release_date": "1968-06-01",
+      "tracks": 11,
+      "genres": [
+        "Tropicália",
+        "Rock Psicodélico",
+        "Pop Psicodélico",
+        "MPB"
+      ],
+      "label": "Polydor",
+      "country": "BR",
+      "musicbrainz_release_id": "e72cd86d-8168-42fb-8749-b11c543091e6",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/160222",
+        "https://api.deezer.com/album/160222/tracks",
+        "https://www.deezer.com/album/160222",
+        "https://itunes.apple.com/lookup?id=1443152697&country=us&entity=song",
+        "https://music.apple.com/us/album/os-mutantes/1443152697",
+        "https://musicbrainz.org/ws/2/release-group/f3578417-4c90-3891-a2cf-d1eab06cc084?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/f3578417-4c90-3891-a2cf-d1eab06cc084",
+        "https://musicbrainz.org/release/e72cd86d-8168-42fb-8749-b11c543091e6"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "os mutantes|os mutantes|1968",
+        "release_date_rule": "rg-month",
+        "release_date_precision": "month",
+        "edition_note": "Edição digital da Deezer (rel. 1992-04-22, Universal Music Ltda.) com 11 faixas; o título bruto na Deezer vinha entre aspas (\"Os Mutantes\") e foi limpo. Data original adotada: 1968-06 (MusicBrainz; o iTunes traz 1968-01-01, impreciso).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1992-04-22"
+              },
+              {
+                "source": "itunes",
+                "value": "1968-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1968-06"
+              }
+            ],
+            "resolution": "MusicBrainz indica apenas mês/ano (1968-06); o iTunes traz 1968-01-01 (início de ano, impreciso) e foi descartado. Data preenchida como 1968-06-01 com precision: month (dia 01 é aproximação)."
+          },
+          {
+            "field": "label",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Universal Music Ltda."
+              },
+              {
+                "source": "itunes",
+                "value": "Universal Music Ltda (copyright)"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Polydor (LP original de 1968)"
+              }
+            ],
+            "resolution": "Adotado o selo do release original de 1968 (Polydor); a Deezer traz o selo da reedição digital."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "tropicalia",
+      "title": "Tropicália Ou Panis Et Circensis",
+      "artists": [
+        "Caetano Veloso",
+        "Gilberto Gil",
+        "Gal Costa",
+        "Os Mutantes",
+        "Nara Leão"
+      ],
+      "release_date": "1968-07-01",
+      "tracks": 12,
+      "genres": [
+        "Tropicália",
+        "MPB",
+        "Rock Psicodélico"
+      ],
+      "label": "Philips",
+      "country": "BR",
+      "musicbrainz_release_id": "dee8bfce-779e-4437-9c67-d7e26644759d",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/201080412",
+        "https://api.deezer.com/album/201080412/tracks",
+        "https://www.deezer.com/album/201080412",
+        "https://musicbrainz.org/ws/2/release-group/f8630f31-cff7-3a7d-a67a-053bf5b869dd?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/f8630f31-cff7-3a7d-a67a-053bf5b869dd",
+        "https://musicbrainz.org/release/dee8bfce-779e-4437-9c67-d7e26644759d"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "tropicalia ou panis et circensis|caetano veloso|1968",
+        "release_date_rule": "rg-month",
+        "release_date_precision": "month",
+        "edition_note": "Edição digital da Deezer (rel. 1968-01-01, Universal Music Ltda.) com 12 faixas; os títulos traziam o sufixo \"(Remastered)\", removido na exibição. Data original 1968-07 (MusicBrainz; o iTunes não tem correspondência confirmada). O release canônico é o LP brasileiro de 1968 (Philips, R 765.040 L).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1968-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1968-07"
+              }
+            ],
+            "resolution": "MusicBrainz indica apenas mês/ano (1968-07); data preenchida como 1968-07-01 com precision: month (dia 01 é aproximação)."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Caetano Veloso; Gilberto Gil; Gal Costa; Os Mutantes; Nara Leão"
+              },
+              {
+                "source": "itunes",
+                "value": null
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Various Artists"
+              }
+            ],
+            "resolution": "Mantidos os cinco artistas principais listados pela Deezer, em vez de \"Various Artists\"; o crédito individual de cada faixa é preservado em tracks[].artists."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "abbey-road",
+      "title": "Abbey Road",
+      "artists": [
+        "The Beatles"
+      ],
+      "release_date": "1969-09-26",
+      "tracks": 17,
+      "genres": [
+        "Rock",
+        "Pop Rock",
+        "Art Rock"
+      ],
+      "label": "Apple Records",
+      "country": "GB",
+      "musicbrainz_release_id": "05e77dbd-1c4f-4e5e-8461-caac6e5fbae7",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/12047952",
+        "https://api.deezer.com/album/12047952/tracks",
+        "https://www.deezer.com/album/12047952",
+        "https://itunes.apple.com/lookup?id=6818128121&country=us&entity=song",
+        "https://music.apple.com/us/album/abbey-road-remastered-2009/6818128121",
+        "https://musicbrainz.org/ws/2/release-group/9162580e-5df4-32de-80cc-f45a8d8a9b1d?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/9162580e-5df4-32de-80cc-f45a8d8a9b1d",
+        "https://musicbrainz.org/release/05e77dbd-1c4f-4e5e-8461-caac6e5fbae7"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "abbey road|beatles|1969",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Tracklist e capa vêm da edição \"Abbey Road (Remastered 2009)\" da Deezer (rel. 2015-12-24); os títulos das faixas são exibidos sem o sufixo \"(Remastered 2009)\".",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2015-12-24"
+              },
+              {
+                "source": "itunes",
+                "value": "1969-09-26"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1969-09-26"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1969-09-26), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "label",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "EMI Catalogue"
+              },
+              {
+                "source": "itunes",
+                "value": "Calderstone Productions / Universal (copyright)"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Apple Records (release original de 1969)"
+              }
+            ],
+            "resolution": "Adotado o selo do release original de 1969 no MusicBrainz (Apple Records); a Deezer traz o selo da reedição (EMI Catalogue)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "blue",
+      "title": "Blue",
+      "artists": [
+        "Joni Mitchell"
+      ],
+      "release_date": "1971-06-22",
+      "tracks": 10,
+      "genres": [
+        "Folk",
+        "Singer-Songwriter",
+        "Pop"
+      ],
+      "label": "Reprise Records",
+      "country": "US",
+      "musicbrainz_release_id": "243fb7b0-e7f3-42e8-bdfc-a66fd9e23d0e",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/254297",
+        "https://api.deezer.com/album/254297/tracks",
+        "https://www.deezer.com/album/254297",
+        "https://itunes.apple.com/lookup?id=1492263092&country=us&entity=song",
+        "https://music.apple.com/us/album/blue/1492263092",
+        "https://musicbrainz.org/ws/2/release-group/42d725fb-a8b7-388c-8866-3b02789af326?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/42d725fb-a8b7-388c-8866-3b02789af326",
+        "https://musicbrainz.org/release/243fb7b0-e7f3-42e8-bdfc-a66fd9e23d0e"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "blue|joni mitchell|1971",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Tracklist e capa vêm da edição digital da Deezer (rel. 1975-06-30, selo Rhino); a data original adotada é 1971-06-22.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1975-06-30"
+              },
+              {
+                "source": "itunes",
+                "value": "1971-06-22"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1971-06-22"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1971-06-22), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "construcao",
+      "title": "Construção",
+      "artists": [
+        "Chico Buarque"
+      ],
+      "release_date": "1971-01-01",
+      "tracks": 10,
+      "genres": [
+        "MPB",
+        "Bossa Nova"
+      ],
+      "label": "Philips",
+      "country": "BR",
+      "musicbrainz_release_id": "4ad7a356-d1d8-4367-8b33-dbb31c29517f",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/223741",
+        "https://api.deezer.com/album/223741/tracks",
+        "https://www.deezer.com/album/223741",
+        "https://itunes.apple.com/lookup?id=1442845496&country=us&entity=song",
+        "https://music.apple.com/us/album/constru%C3%A7%C3%A3o/1442845496",
+        "https://musicbrainz.org/ws/2/release-group/5da13507-7e60-3dec-b2e7-0e75dba03997?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/5da13507-7e60-3dec-b2e7-0e75dba03997",
+        "https://musicbrainz.org/release/4ad7a356-d1d8-4367-8b33-dbb31c29517f"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "construcao|chico buarque|1971",
+        "release_date_rule": "rg-year",
+        "release_date_precision": "year",
+        "edition_note": "Edição digital da Deezer (rel. 1971-01-01, Universal Music Ltda.) com 10 faixas; data original confirmada apenas no ano (1971). O título \"Cordao\" da Deezer foi corrigido para \"Cordão\".",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1971-01-01"
+              },
+              {
+                "source": "itunes",
+                "value": "1971-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1971"
+              }
+            ],
+            "resolution": "Apenas o ano (1971) é confirmado pelas fontes; data preenchida como 1971-01-01 com precision: year (dia e mês são aproximação)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "clube-da-esquina",
+      "title": "Clube da Esquina",
+      "artists": [
+        "Milton Nascimento",
+        "Lô Borges"
+      ],
+      "release_date": "1972-03-01",
+      "tracks": 21,
+      "genres": [
+        "MPB",
+        "Rock"
+      ],
+      "label": "Odeon",
+      "country": "BR",
+      "musicbrainz_release_id": "53c31a17-289a-4544-a3f9-5c53e06f3e05",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/104485932",
+        "https://api.deezer.com/album/104485932/tracks",
+        "https://www.deezer.com/album/104485932",
+        "https://itunes.apple.com/lookup?id=725786220&country=us&entity=song",
+        "https://music.apple.com/us/album/clube-da-esquina/725786220",
+        "https://musicbrainz.org/ws/2/release-group/b29e94e7-0b0b-3a66-ab06-e02f8fa5054f?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/b29e94e7-0b0b-3a66-ab06-e02f8fa5054f",
+        "https://musicbrainz.org/release/53c31a17-289a-4544-a3f9-5c53e06f3e05"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "clube da esquina|milton nascimento|1972",
+        "release_date_rule": "rg-year+itunes",
+        "release_date_precision": "month",
+        "edition_note": "A Deezer traz a edição digital com 21 faixas (rel. 2019-07-26); o iTunes lista 15 faixas. A tracklist catalogada é a da Deezer; data original 1972-03 (mês confirmado por MusicBrainz e iTunes).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2019-07-26"
+              },
+              {
+                "source": "itunes",
+                "value": "1972-03-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1972"
+              }
+            ],
+            "resolution": "MusicBrainz indica só o ano (1972); adotada a data mais precisa do iTunes (1972-03-01) com precision: month."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Milton Nascimento; Lô Borges"
+              },
+              {
+                "source": "itunes",
+                "value": "Milton Nascimento"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Milton Nascimento & Lô Borges"
+              }
+            ],
+            "resolution": "Adotados Milton Nascimento e Lô Borges como artistas principais, como no MusicBrainz e na Deezer."
+          },
+          {
+            "field": "track_count",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "21"
+              },
+              {
+                "source": "itunes",
+                "value": "15"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "21 (release de 1972)"
+              }
+            ],
+            "resolution": "Mantida a tracklist da Deezer (21 faixas, edição digital de 2019), coerente com o release de 1972 no MusicBrainz; o iTunes lista 15 faixas."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "acabou-chorare",
+      "title": "Acabou Chorare",
+      "artists": [
+        "Novos Baianos"
+      ],
+      "release_date": "1972-02-10",
+      "tracks": 10,
+      "genres": [
+        "MPB",
+        "Samba"
+      ],
+      "label": "Som Livre",
+      "country": "BR",
+      "musicbrainz_release_id": "7b13cc07-27f0-4442-be39-b8dc03eae1bc",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/800651951",
+        "https://api.deezer.com/album/800651951/tracks",
+        "https://www.deezer.com/album/800651951",
+        "https://itunes.apple.com/lookup?id=1831607320&country=us&entity=song",
+        "https://music.apple.com/us/album/acabou-chorare/1831607320",
+        "https://musicbrainz.org/ws/2/release-group/65790705-6d7b-3596-a427-fe5b8ab6481d?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/65790705-6d7b-3596-a427-fe5b8ab6481d",
+        "https://musicbrainz.org/release/7b13cc07-27f0-4442-be39-b8dc03eae1bc"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "acabou chorare|novos baianos|1972",
+        "release_date_rule": "rg-year+itunes",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2010-08-10, Som Livre) com 10 faixas, incluindo \"Preta Pretinha (versão alternativa)\"; data original 1972-02-10 (iTunes; o MusicBrainz traz apenas o ano).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2010-08-10"
+              },
+              {
+                "source": "itunes",
+                "value": "1972-02-10"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1972"
+              }
+            ],
+            "resolution": "MusicBrainz indica só o ano (1972); adotada a data mais precisa do iTunes (1972-02-10) com precision: day."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "transa",
+      "title": "Transa",
+      "artists": [
+        "Caetano Veloso"
+      ],
+      "release_date": "1972-06-01",
+      "tracks": 7,
+      "genres": [
+        "MPB",
+        "Rock"
+      ],
+      "label": "Philips",
+      "country": "BR",
+      "musicbrainz_release_id": "54360d2b-3aef-453c-a962-e210d0f4150e",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/99744",
+        "https://api.deezer.com/album/99744/tracks",
+        "https://www.deezer.com/album/99744",
+        "https://itunes.apple.com/lookup?id=1443511751&country=us&entity=song",
+        "https://music.apple.com/us/album/transa-2012-remaster/1443511751",
+        "https://musicbrainz.org/ws/2/release-group/fbd4a178-0c4a-3979-b626-8f2f3e3e335d?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/fbd4a178-0c4a-3979-b626-8f2f3e3e335d",
+        "https://musicbrainz.org/release/54360d2b-3aef-453c-a962-e210d0f4150e"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "transa|caetano veloso|1972",
+        "release_date_rule": "rg-year+itunes",
+        "release_date_precision": "month",
+        "edition_note": "Edição digital da Deezer (rel. 2006-03-07, Universal Music Ltda.) com 7 faixas; data original 1972-06 (mês confirmado por iTunes e MusicBrainz). O iTunes traz o título \"Transa (2012 Remaster)\".",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2006-03-07"
+              },
+              {
+                "source": "itunes",
+                "value": "1972-06-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1972"
+              }
+            ],
+            "resolution": "MusicBrainz indica só o ano (1972); adotada a data mais precisa do iTunes (1972-06-01) com precision: month."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "dark-side-of-the-moon",
+      "title": "The Dark Side of the Moon",
+      "artists": [
+        "Pink Floyd"
+      ],
+      "release_date": "1973-03-24",
+      "tracks": 10,
+      "genres": [
+        "Rock Progressivo",
+        "Art Rock",
+        "Rock"
+      ],
+      "label": "Harvest",
+      "country": "GB",
+      "musicbrainz_release_id": "b84ee12a-09ef-421b-82de-0441a926375b",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/12114240",
+        "https://api.deezer.com/album/12114240/tracks",
+        "https://www.deezer.com/album/12114240",
+        "https://musicbrainz.org/ws/2/release-group/f5093c06-23e3-404f-aeaa-40f72885ee3a?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/f5093c06-23e3-404f-aeaa-40f72885ee3a",
+        "https://musicbrainz.org/release/b84ee12a-09ef-421b-82de-0441a926375b"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "the dark side of the moon|pink floyd|1973",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 1973-03-02, selo Pink Floyd Records); a data original adotada é 1973-03-24. Sem correspondência confirmada na iTunes Search API.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1973-03-02"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1973-03-24"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1973-03-24), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "tim-maia-1973",
+      "title": "Tim Maia 1973",
+      "artists": [
+        "Tim Maia"
+      ],
+      "release_date": "1973-01-01",
+      "tracks": 12,
+      "genres": [
+        "MPB",
+        "Soul",
+        "Funk"
+      ],
+      "label": "Polydor",
+      "country": "BR",
+      "musicbrainz_release_id": "ff44db1d-4986-465e-bf65-5ca62d7e84b0",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/71057852",
+        "https://api.deezer.com/album/71057852/tracks",
+        "https://www.deezer.com/album/71057852",
+        "https://musicbrainz.org/ws/2/release-group/198fd48c-43e9-3861-9024-a16292777c47?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/198fd48c-43e9-3861-9024-a16292777c47",
+        "https://musicbrainz.org/release/ff44db1d-4986-465e-bf65-5ca62d7e84b0"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "tim maia 1973|tim maia|1973",
+        "release_date_rule": "rg-year",
+        "release_date_precision": "year",
+        "edition_note": "Edição digital da Deezer (rel. 2018-09-28, Universal Music Ltda.) com 12 faixas; data original confirmada só no ano (1973) — daí o \"(1973)\" no título de exibição, para diferenciar do primeiro disco homônimo, de 1970. Sem correspondência confirmada na iTunes Search API.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2018-09-28"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1973"
+              }
+            ],
+            "resolution": "Apenas o ano (1973) é confirmado pelas fontes; data preenchida como 1973-01-01 com precision: year (dia e mês são aproximação)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "tabua-de-esmeralda",
+      "title": "A Tábua de Esmeralda",
+      "artists": [
+        "Jorge Ben Jor"
+      ],
+      "release_date": "1974-01-01",
+      "tracks": 12,
+      "genres": [
+        "MPB",
+        "Samba Rock",
+        "Samba"
+      ],
+      "label": "Philips",
+      "country": "BR",
+      "musicbrainz_release_id": "4c139edd-5b39-409c-a28a-aa077aa2f078",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/432731",
+        "https://api.deezer.com/album/432731/tracks",
+        "https://www.deezer.com/album/432731",
+        "https://itunes.apple.com/lookup?id=1444036491&country=us&entity=song",
+        "https://music.apple.com/us/album/a-tabua-de-esmeralda/1444036491",
+        "https://musicbrainz.org/ws/2/release-group/a29259f6-8623-34b8-b7d0-fa6461f31f6b?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/a29259f6-8623-34b8-b7d0-fa6461f31f6b",
+        "https://musicbrainz.org/release/4c139edd-5b39-409c-a28a-aa077aa2f078"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "a tabua de esmeralda|jorge ben jor|1974",
+        "release_date_rule": "rg-year",
+        "release_date_precision": "year",
+        "edition_note": "Edição digital da Deezer (rel. 2006-03-07, Universal Music Ltda.) com 12 faixas; data original confirmada só no ano (1974). Título normalizado de \"A Tabua De Esmeralda\" para \"A Tábua de Esmeralda\".",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2006-03-07"
+              },
+              {
+                "source": "itunes",
+                "value": "1974-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1974"
+              }
+            ],
+            "resolution": "Apenas o ano (1974) é confirmado pelas fontes; data preenchida como 1974-01-01 com precision: year (dia e mês são aproximação)."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Jorge Ben Jor"
+              },
+              {
+                "source": "itunes",
+                "value": "Jorge Ben Jor"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Jorge Ben"
+              }
+            ],
+            "resolution": "Adotado \"Jorge Ben Jor\", nome usado pela Deezer e pelo iTunes; o MusicBrainz credita \"Jorge Ben\" (nome artístico da época)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "fruto-proibido",
+      "title": "Fruto Proibido",
+      "artists": [
+        "Rita Lee",
+        "Tutti Frutti"
+      ],
+      "release_date": "1975-01-01",
+      "tracks": 9,
+      "genres": [
+        "Rock",
+        "Glam Rock",
+        "Pop Rock",
+        "Rock Psicodélico"
+      ],
+      "label": "Som Livre",
+      "country": "BR",
+      "musicbrainz_release_id": "689b4ffd-1d5d-4de8-aca7-559d50cf4edd",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/1451403",
+        "https://api.deezer.com/album/1451403/tracks",
+        "https://www.deezer.com/album/1451403",
+        "https://itunes.apple.com/lookup?id=712931448&country=us&entity=song",
+        "https://music.apple.com/us/album/fruto-proibido/712931448",
+        "https://musicbrainz.org/ws/2/release-group/3c613368-a1d5-3933-b87a-34f6f3eadcf7?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/3c613368-a1d5-3933-b87a-34f6f3eadcf7",
+        "https://musicbrainz.org/release/689b4ffd-1d5d-4de8-aca7-559d50cf4edd"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "fruto proibido|rita lee|1975",
+        "release_date_rule": "rg-year",
+        "release_date_precision": "year",
+        "edition_note": "Edição digital da Deezer (rel. 2006-01-06, EMI Brazil) com 9 faixas; data original confirmada só no ano (1975). O selo \"Som Livre\" vem do release original de 1975 no MusicBrainz (a Deezer traz \"EMI Brazil\", da reedição). O iTunes credita \"Rita Lee & Tutti Frutti\".",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2006-01-06"
+              },
+              {
+                "source": "itunes",
+                "value": "1975-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1975"
+              }
+            ],
+            "resolution": "Apenas o ano (1975) é confirmado pelas fontes; data preenchida como 1975-01-01 com precision: year (dia e mês são aproximação)."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Rita Lee"
+              },
+              {
+                "source": "itunes",
+                "value": "Rita Lee & Tutti Frutti"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Rita Lee & Tutti Frutti"
+              }
+            ],
+            "resolution": "Adotados \"Rita Lee\" e \"Tutti Frutti\" como artistas principais, como no iTunes e no MusicBrainz."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "cartola-1976",
+      "title": "Cartola (1976)",
+      "artists": [
+        "Cartola"
+      ],
+      "release_date": "1976-01-01",
+      "tracks": 12,
+      "genres": [
+        "Samba",
+        "MPB"
+      ],
+      "label": "Discos Marcus Pereira",
+      "country": "BR",
+      "musicbrainz_release_id": "2ff46cc6-1b37-4f0c-88cd-8f5b31bc65e5",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/13777580",
+        "https://api.deezer.com/album/13777580/tracks",
+        "https://www.deezer.com/album/13777580",
+        "https://itunes.apple.com/lookup?id=1444042772&country=us&entity=song",
+        "https://music.apple.com/us/album/cartola-1976/1444042772",
+        "https://musicbrainz.org/ws/2/release-group/4d1bd640-e295-37c7-839e-e000c4e93910?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/4d1bd640-e295-37c7-839e-e000c4e93910",
+        "https://musicbrainz.org/release/2ff46cc6-1b37-4f0c-88cd-8f5b31bc65e5"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "cartola 1976|cartola|1976",
+        "release_date_rule": "rg-year",
+        "release_date_precision": "year",
+        "edition_note": "Edição digital da Deezer (rel. 2016-08-12, Universal Music Ltda.) com 12 faixas; data original confirmada só no ano (1976), mantida no título \"Cartola (1976)\" para diferenciar do disco homônimo de 1974.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2016-08-12"
+              },
+              {
+                "source": "itunes",
+                "value": "1976-01-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1976"
+              }
+            ],
+            "resolution": "Apenas o ano (1976) é confirmado pelas fontes; data preenchida como 1976-01-01 com precision: year (dia e mês são aproximação)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "songs-in-the-key-of-life",
+      "title": "Songs in the Key of Life",
+      "artists": [
+        "Stevie Wonder"
+      ],
+      "release_date": "1976-09-28",
+      "tracks": 21,
+      "genres": [
+        "Soul",
+        "R&B",
+        "Funk"
+      ],
+      "label": "Tamla",
+      "country": "US",
+      "musicbrainz_release_id": "9b51a6b5-7f55-4dc7-8e10-a69410c7b306",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/1135038371",
+        "https://api.deezer.com/album/1135038371/tracks",
+        "https://www.deezer.com/album/1135038371",
+        "https://itunes.apple.com/lookup?id=6829015491&country=us&entity=song",
+        "https://music.apple.com/us/album/songs-in-the-key-of-life/6829015491",
+        "https://musicbrainz.org/ws/2/release-group/ea88b09b-fd34-33cf-a3e5-25a3a2fb4c6f?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/ea88b09b-fd34-33cf-a3e5-25a3a2fb4c6f",
+        "https://musicbrainz.org/release/9b51a6b5-7f55-4dc7-8e10-a69410c7b306"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "songs in the key of life|stevie wonder|1976",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Tracklist e capa vêm da edição digital da Deezer com 21 faixas (rel. 2026-11-06, UNI/MOTOWN); o LP original de 1976 tinha 17 faixas e um EP bônus com as outras 4.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2026-11-06"
+              },
+              {
+                "source": "itunes",
+                "value": "1976-09-28"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1976-09-28"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1976-09-28), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "track_count",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "21"
+              },
+              {
+                "source": "itunes",
+                "value": "21"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "17 (LP original de 1976) / 21 (edições com EP)"
+              }
+            ],
+            "resolution": "Mantida a tracklist da Deezer (21 faixas, inclui as 4 do EP bônus); o LP original de 1976 tinha 17 faixas."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "rumours",
+      "title": "Rumours",
+      "artists": [
+        "Fleetwood Mac"
+      ],
+      "release_date": "1977-02-04",
+      "tracks": 11,
+      "genres": [
+        "Rock",
+        "Pop Rock",
+        "Soft Rock"
+      ],
+      "label": "Warner Bros. Records",
+      "country": "US",
+      "musicbrainz_release_id": "081ea37e-db59-4332-8cd2-ad020cb93af6",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/6237061",
+        "https://api.deezer.com/album/6237061/tracks",
+        "https://www.deezer.com/album/6237061",
+        "https://itunes.apple.com/lookup?id=594061854&country=us&entity=song",
+        "https://music.apple.com/us/album/rumours/594061854",
+        "https://musicbrainz.org/ws/2/release-group/416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/416bb5e5-c7d1-3977-8fd7-7c9daf6c2be6",
+        "https://musicbrainz.org/release/081ea37e-db59-4332-8cd2-ad020cb93af6"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "rumours|fleetwood mac|1977",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "A Deezer entrega a edição remasterizada de 2004 (faixas marcadas com \"(2004 Remaster)\" na origem); os sufixos foram removidos dos títulos de exibição. Data original: 1977-02-04.",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "thriller",
+      "title": "Thriller",
+      "artists": [
+        "Michael Jackson"
+      ],
+      "release_date": "1982-11-30",
+      "tracks": 9,
+      "genres": [
+        "Pop",
+        "R&B",
+        "Funk",
+        "Dance-Pop"
+      ],
+      "label": "Epic",
+      "country": "GB",
+      "musicbrainz_release_id": "39898f04-c6a6-45c7-a785-31b4143dd7e1",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/96126",
+        "https://api.deezer.com/album/96126/tracks",
+        "https://www.deezer.com/album/96126",
+        "https://itunes.apple.com/lookup?id=269572838&country=us&entity=song",
+        "https://music.apple.com/us/album/thriller/269572838",
+        "https://musicbrainz.org/ws/2/release-group/f32fab67-77dd-3937-addc-9062e28e4c37?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/f32fab67-77dd-3937-addc-9062e28e4c37",
+        "https://musicbrainz.org/release/39898f04-c6a6-45c7-a785-31b4143dd7e1"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "thriller|michael jackson|1982",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 1983-08-01, Epic) com a tracklist original de 9 faixas; data original 1982-11-30 (MusicBrainz; o iTunes registra 1982-11-29).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1983-08-01"
+              },
+              {
+                "source": "itunes",
+                "value": "1982-11-29"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1982-11-30"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1982-11-30), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "purple-rain",
+      "title": "Purple Rain",
+      "artists": [
+        "Prince",
+        "The Revolution"
+      ],
+      "release_date": "1984-06-25",
+      "tracks": 9,
+      "genres": [
+        "Pop",
+        "R&B",
+        "Funk",
+        "Rock"
+      ],
+      "label": "Warner Bros. Records",
+      "country": "US",
+      "musicbrainz_release_id": "3b55bf62-83b6-41bc-90d9-6421cdd0c67e",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/587849692",
+        "https://api.deezer.com/album/587849692/tracks",
+        "https://www.deezer.com/album/587849692",
+        "https://itunes.apple.com/lookup?id=1746833068&country=us&entity=song",
+        "https://music.apple.com/us/album/purple-rain/1746833068",
+        "https://musicbrainz.org/ws/2/release-group/b93a7c47-a6d4-33f2-9034-53fdd991f4ba?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/b93a7c47-a6d4-33f2-9034-53fdd991f4ba",
+        "https://musicbrainz.org/release/3b55bf62-83b6-41bc-90d9-6421cdd0c67e"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "purple rain|prince|1984",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2005-05-18, Warner Records) com 9 faixas. Também é o álbum-trilha do filme homônimo (tipo secundário Soundtrack no MusicBrainz e gênero \"Soundtrack\" no iTunes), mas mantido como \"Album\".",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2005-05-18"
+              },
+              {
+                "source": "itunes",
+                "value": "1984-06-25"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1984-06-25"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1984-06-25), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Prince"
+              },
+              {
+                "source": "itunes",
+                "value": "Prince & The Revolution"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Prince and The Revolution"
+              }
+            ],
+            "resolution": "Adotados \"Prince\" e \"The Revolution\" como artistas principais (crédito do iTunes e do MusicBrainz, com o nome padronizado)."
+          },
+          {
+            "field": "record_type",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "album"
+              },
+              {
+                "source": "itunes",
+                "value": "Soundtrack"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Album (primário) + Soundtrack (secundário)"
+              }
+            ],
+            "resolution": "Mantido record_type \"Album\" (tipo primário no MusicBrainz e na Deezer); a faceta de trilha sonora fica registrada como observação."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "hounds-of-love",
+      "title": "Hounds of Love",
+      "artists": [
+        "Kate Bush"
+      ],
+      "release_date": "1985-09-16",
+      "tracks": 12,
+      "genres": [
+        "Pop",
+        "Art Pop",
+        "Synth-Pop",
+        "Baroque Pop"
+      ],
+      "label": "EMI",
+      "country": "IT",
+      "musicbrainz_release_id": "00e58ba9-cfd4-4a84-90a1-b5bb7f7eeef3",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/413452427",
+        "https://api.deezer.com/album/413452427/tracks",
+        "https://www.deezer.com/album/413452427",
+        "https://itunes.apple.com/lookup?id=1675375084&country=us&entity=song",
+        "https://music.apple.com/us/album/hounds-of-love/1675375084",
+        "https://musicbrainz.org/ws/2/release-group/017f2a37-a78f-3578-9611-fa40408e5d90?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/017f2a37-a78f-3578-9611-fa40408e5d90",
+        "https://musicbrainz.org/release/00e58ba9-cfd4-4a84-90a1-b5bb7f7eeef3"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "hounds of love|kate bush|1985",
+        "release_date_rule": "rg-full-not-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2011-05-16, Fish People) com 12 faixas, a mesma contagem do LP original de 1985. \"The Big Sky (Special Single Mix)\" e \"Running Up That Hill (A Deal With God)\" são versões genuinamente distintas e foram mantidas.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2011-05-16"
+              },
+              {
+                "source": "itunes",
+                "value": "1985-09-16"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1985-07-30"
+              }
+            ],
+            "resolution": "O release group indica 1985-07-30, mas nenhuma release oficial confirma essa data; a data mais antiga corroborada por release oficial com a mesma tracklist e/ou iTunes é 1985-09-16. Adotada 1985-09-16 (precision: day)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "dois",
+      "title": "Dois",
+      "artists": [
+        "Legião Urbana"
+      ],
+      "release_date": "1986-07-01",
+      "tracks": 12,
+      "genres": [
+        "Rock",
+        "Pop Rock",
+        "Rock Alternativo"
+      ],
+      "label": "EMI",
+      "country": "BR",
+      "musicbrainz_release_id": "dff3bfa9-ad50-422a-9b0c-f10fac7794e0",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/334284",
+        "https://api.deezer.com/album/334284/tracks",
+        "https://www.deezer.com/album/334284",
+        "https://itunes.apple.com/lookup?id=713514746&country=us&entity=song",
+        "https://music.apple.com/us/album/dois/713514746",
+        "https://musicbrainz.org/ws/2/release-group/51d5ae33-82c1-3d3c-8e25-c88a2cf2c208?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/51d5ae33-82c1-3d3c-8e25-c88a2cf2c208",
+        "https://musicbrainz.org/release/dff3bfa9-ad50-422a-9b0c-f10fac7794e0"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "dois|legiao urbana|1986",
+        "release_date_rule": "rg-month+itunes",
+        "release_date_precision": "month",
+        "edition_note": "Edição digital da Deezer (rel. 2007-09-01, EMI Brazil) com 12 faixas; data original 1986-07 (mês confirmado por MusicBrainz e iTunes).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2007-09-01"
+              },
+              {
+                "source": "itunes",
+                "value": "1986-07-01"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1986-07"
+              }
+            ],
+            "resolution": "MusicBrainz e iTunes concordam no mês (1986-07); data preenchida como 1986-07-01 com precision: month (dia 01 é aproximação)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "homogenic",
+      "title": "Homogenic",
+      "artists": [
+        "Björk"
+      ],
+      "release_date": "1997-09-20",
+      "tracks": 10,
+      "genres": [
+        "Eletrônico",
+        "Art Pop",
+        "Trip Hop",
+        "Alternativo"
+      ],
+      "label": "One Little Indian Records",
+      "country": "GB",
+      "musicbrainz_release_id": "38912012-9b91-3a09-8d82-0eaae7c8617c",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/537882642",
+        "https://api.deezer.com/album/537882642/tracks",
+        "https://www.deezer.com/album/537882642",
+        "https://musicbrainz.org/ws/2/release-group/810272e0-aef1-3d85-b2d3-e512e87fc38c?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/810272e0-aef1-3d85-b2d3-e512e87fc38c",
+        "https://musicbrainz.org/release/38912012-9b91-3a09-8d82-0eaae7c8617c"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "homogenic|bjork|1997",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 1997-09-22, One Little Indian Records) com 10 faixas; a data original adotada é 1997-09-20.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1997-09-22"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1997-09-20"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1997-09-20), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ok-computer",
+      "title": "OK Computer",
+      "artists": [
+        "Radiohead"
+      ],
+      "release_date": "1997-05-21",
+      "tracks": 12,
+      "genres": [
+        "Rock Alternativo",
+        "Art Rock",
+        "Rock"
+      ],
+      "label": "EMI",
+      "country": "JP",
+      "musicbrainz_release_id": "1834eae1-741b-3c03-9ca5-0df3decb43ea",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/14879699",
+        "https://api.deezer.com/album/14879699/tracks",
+        "https://www.deezer.com/album/14879699",
+        "https://itunes.apple.com/lookup?id=1097861387&country=us&entity=song",
+        "https://music.apple.com/us/album/ok-computer/1097861387",
+        "https://musicbrainz.org/ws/2/release-group/b1392450-e666-3926-a536-22c65f834433?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/b1392450-e666-3926-a536-22c65f834433",
+        "https://musicbrainz.org/release/1834eae1-741b-3c03-9ca5-0df3decb43ea"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "ok computer|radiohead|1997",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 1997-06-17, XL Recordings) com 12 faixas; a data original adotada é 1997-05-21. O release canônico do MusicBrainz é a prensagem japonesa de 1997 (EMI, TOCP-50201), usada para selo, país e código de catálogo.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1997-06-17"
+              },
+              {
+                "source": "itunes",
+                "value": "1997-05-21"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1997-05-21"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1997-05-21), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "label",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "XL Recordings"
+              },
+              {
+                "source": "itunes",
+                "value": "XL Recordings Ltd (copyright)"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "EMI (prensagem japonesa de 1997, TOCP-50201)"
+              }
+            ],
+            "resolution": "Adotado o release canônico do MusicBrainz (prensagem japonesa de 1997, selo EMI, país JP) para selo, país e código de catálogo; Deezer e iTunes trazem XL Recordings."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "miseducation",
+      "title": "The Miseducation of Lauryn Hill",
+      "artists": [
+        "Lauryn Hill"
+      ],
+      "release_date": "1998-08-19",
+      "tracks": 16,
+      "genres": [
+        "Neo Soul",
+        "Hip Hop",
+        "R&B",
+        "Soul"
+      ],
+      "label": "Ruffhouse Records",
+      "country": "US",
+      "musicbrainz_release_id": "4f931a2b-98eb-49bb-94b7-0ec62dcfe644",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/47131362",
+        "https://api.deezer.com/album/47131362/tracks",
+        "https://www.deezer.com/album/47131362",
+        "https://itunes.apple.com/lookup?id=1276760743&country=us&entity=song",
+        "https://music.apple.com/us/album/the-miseducation-of-lauryn-hill/1276760743",
+        "https://musicbrainz.org/ws/2/release-group/8691d12c-abd8-385c-b1eb-d841190124f7?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/8691d12c-abd8-385c-b1eb-d841190124f7",
+        "https://musicbrainz.org/release/4f931a2b-98eb-49bb-94b7-0ec62dcfe644"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "the miseducation of lauryn hill|lauryn hill|1998",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2006-03-25, Ruffhouse/Columbia) com 16 faixas; a data original adotada é 1998-08-19.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2006-03-25"
+              },
+              {
+                "source": "itunes",
+                "value": "1998-08-19"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1998-08-19"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1998-08-19), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Ms. Lauryn Hill"
+              },
+              {
+                "source": "itunes",
+                "value": "Lauryn Hill"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Lauryn Hill"
+              }
+            ],
+            "resolution": "Adotado \"Lauryn Hill\" (crédito do iTunes e do MusicBrainz)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "bocanada",
+      "title": "Bocanada",
+      "artists": [
+        "Gustavo Cerati"
+      ],
+      "release_date": "1999-06-28",
+      "tracks": 15,
+      "genres": [
+        "Rock",
+        "Art Pop",
+        "Eletrônico",
+        "Trip Hop"
+      ],
+      "label": "Ariola",
+      "country": "AR",
+      "musicbrainz_release_id": "8a36348d-c96b-46c3-adc6-faf765597a07",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/373731",
+        "https://api.deezer.com/album/373731/tracks",
+        "https://www.deezer.com/album/373731",
+        "https://itunes.apple.com/lookup?id=304792998&country=us&entity=song",
+        "https://music.apple.com/us/album/bocanada/304792998",
+        "https://musicbrainz.org/ws/2/release-group/22d84dc0-84cb-3934-8aa6-4af8fa6671f8?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/22d84dc0-84cb-3934-8aa6-4af8fa6671f8",
+        "https://musicbrainz.org/release/8a36348d-c96b-46c3-adc6-faf765597a07"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "bocanada|gustavo cerati|1999",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 1999-06-01, Ariola) com 15 faixas; a data original adotada é 1999-06-28.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1999-06-01"
+              },
+              {
+                "source": "itunes",
+                "value": "1999-06-28"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1999-06-28"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (1999-06-28), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "afrociberdelia",
+      "title": "Afrociberdelia",
+      "artists": [
+        "Chico Science",
+        "Nação Zumbi"
+      ],
+      "release_date": "1996-05-15",
+      "tracks": 23,
+      "genres": [
+        "Rock",
+        "Eletrônico",
+        "Afrobeat",
+        "Manguebeat"
+      ],
+      "label": "Chaos Recordings",
+      "country": "BR",
+      "musicbrainz_release_id": "0491932d-33df-4753-a8cb-bd22da00f287",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/1215892",
+        "https://api.deezer.com/album/1215892/tracks",
+        "https://www.deezer.com/album/1215892",
+        "https://itunes.apple.com/lookup?id=321581403&country=us&entity=song",
+        "https://music.apple.com/us/album/afrociberdelia/321581403",
+        "https://musicbrainz.org/ws/2/release-group/a83c56de-e880-346d-aee0-321dd119af7c?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/a83c56de-e880-346d-aee0-321dd119af7c",
+        "https://musicbrainz.org/release/0491932d-33df-4753-a8cb-bd22da00f287"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "afrociberdelia|chico science|1996",
+        "release_date_rule": "rg-year+itunes",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 1996-05-15, Sony BMG Music Entertainment) com 23 faixas; data original 1996-05-15 (iTunes; o MusicBrainz traz apenas o ano). A Deezer não informa gêneros para este álbum.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "1996-05-15"
+              },
+              {
+                "source": "itunes",
+                "value": "1996-05-15"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1996"
+              }
+            ],
+            "resolution": "MusicBrainz indica só o ano (1996); adotada a data mais precisa do iTunes (1996-05-15) com precision: day."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Chico Science; Nação Zumbi"
+              },
+              {
+                "source": "itunes",
+                "value": "Chico Science & Nação Zumbi"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Chico Science & Nação Zumbi"
+              }
+            ],
+            "resolution": "Adotados \"Chico Science\" e \"Nação Zumbi\" como artistas principais, como na Deezer e no MusicBrainz."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "sobrevivendo-no-inferno",
+      "title": "Sobrevivendo no Inferno",
+      "artists": [
+        "Racionais MC's"
+      ],
+      "release_date": "1997-12-20",
+      "tracks": 12,
+      "genres": [
+        "Hip Hop",
+        "Rap Nacional"
+      ],
+      "label": "Cosa Nostra",
+      "country": "BR",
+      "musicbrainz_release_id": "fbabea02-d690-4bfb-8c42-a9e56260e859",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/15151267",
+        "https://api.deezer.com/album/15151267/tracks",
+        "https://www.deezer.com/album/15151267",
+        "https://itunes.apple.com/lookup?id=1198315004&country=us&entity=song",
+        "https://music.apple.com/us/album/sobrevivendo-no-inferno/1198315004",
+        "https://musicbrainz.org/ws/2/release-group/cf4383c2-30e2-38bd-be61-83bc32fe5f2a?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/cf4383c2-30e2-38bd-be61-83bc32fe5f2a",
+        "https://musicbrainz.org/release/fbabea02-d690-4bfb-8c42-a9e56260e859"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "sobrevivendo no inferno|racionais mc s|1997",
+        "release_date_rule": "rg-year+itunes",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2017-01-27, Cosa Nostra) com 12 faixas; data original 1997-12-20 (iTunes; o MusicBrainz traz apenas o ano). Títulos normalizados em NFC (a Deezer os entrega com acentos decompostos).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2017-01-27"
+              },
+              {
+                "source": "itunes",
+                "value": "1997-12-20"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "1997"
+              }
+            ],
+            "resolution": "MusicBrainz indica só o ano (1997); adotada a data mais precisa do iTunes (1997-12-20) com precision: day."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "discovery",
+      "title": "Discovery",
+      "artists": [
+        "Daft Punk"
+      ],
+      "release_date": "2001-02-26",
+      "tracks": 14,
+      "genres": [
+        "French House",
+        "Eletrônico",
+        "Dance"
+      ],
+      "label": "Parlophone",
+      "country": "AU",
+      "musicbrainz_release_id": "bd3bb36e-16c8-438f-850e-dfbf4d1478f0",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/302127",
+        "https://api.deezer.com/album/302127/tracks",
+        "https://www.deezer.com/album/302127",
+        "https://itunes.apple.com/lookup?id=697194953&country=us&entity=song",
+        "https://music.apple.com/us/album/discovery/697194953",
+        "https://musicbrainz.org/ws/2/release-group/48117b90-a16e-34ca-a514-19c702df1158?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/48117b90-a16e-34ca-a514-19c702df1158",
+        "https://musicbrainz.org/release/bd3bb36e-16c8-438f-850e-dfbf4d1478f0"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "discovery|daft punk|2001",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2001-03-07, Daft Life Ltd./ADA France) com 14 faixas; a data original adotada é 2001-02-26.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2001-03-07"
+              },
+              {
+                "source": "itunes",
+                "value": "2001-03-12"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "2001-02-26"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (2001-02-26), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "label",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Daft Life Ltd./ADA France"
+              },
+              {
+                "source": "itunes",
+                "value": "Daft Life Limited (copyright)"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Parlophone (release australiano de 2001)"
+              }
+            ],
+            "resolution": "Adotado o release canônico do MusicBrainz (Parlophone, Austrália, 2001-02-26) para selo, país e código de catálogo."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "ventura",
+      "title": "Ventura",
+      "artists": [
+        "Los Hermanos"
+      ],
+      "release_date": "2003-05-07",
+      "tracks": 15,
+      "genres": [
+        "Rock Alternativo",
+        "Indie Rock",
+        "MPB"
+      ],
+      "label": "BMG Brasil Ltda.",
+      "country": "BR",
+      "musicbrainz_release_id": "0949cf8b-b528-4d84-9354-7d53e0c49b95",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/1219051",
+        "https://api.deezer.com/album/1219051/tracks",
+        "https://www.deezer.com/album/1219051",
+        "https://itunes.apple.com/lookup?id=311097654&country=us&entity=song",
+        "https://music.apple.com/us/album/ventura/311097654",
+        "https://musicbrainz.org/ws/2/release-group/48aa308a-0e8d-3e0f-8055-b7e98966856f?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/48aa308a-0e8d-3e0f-8055-b7e98966856f",
+        "https://musicbrainz.org/release/0949cf8b-b528-4d84-9354-7d53e0c49b95"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "ventura|los hermanos|2003",
+        "release_date_rule": "rg-year+itunes",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2003-07-16, Ariola) com 15 faixas; data original 2003-05-07 (iTunes; o MusicBrainz traz apenas o ano). A Deezer não informa gêneros para este álbum.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2003-07-16"
+              },
+              {
+                "source": "itunes",
+                "value": "2003-05-07"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "2003"
+              }
+            ],
+            "resolution": "MusicBrainz indica só o ano (2003); adotada a data mais precisa do iTunes (2003-05-07) com precision: day."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "madvillainy",
+      "title": "Madvillainy",
+      "artists": [
+        "Madvillain"
+      ],
+      "release_date": "2004-03-19",
+      "tracks": 22,
+      "genres": [
+        "Hip Hop",
+        "Jazz Rap",
+        "Underground Hip Hop"
+      ],
+      "label": "Stones Throw Records",
+      "country": "US",
+      "musicbrainz_release_id": "a63ffa0d-d6f0-4941-9659-8e199ca14a60",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/54307722",
+        "https://api.deezer.com/album/54307722/tracks",
+        "https://www.deezer.com/album/54307722",
+        "https://musicbrainz.org/ws/2/release-group/ab570ccb-b06b-3746-8147-4903163ba895?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/ab570ccb-b06b-3746-8147-4903163ba895",
+        "https://musicbrainz.org/release/a63ffa0d-d6f0-4941-9659-8e199ca14a60"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "madvillainy|madvillain|2004",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2004-03-24, Stones Throw Records) com 22 faixas; a data original adotada é 2004-03-19. O código de barras é o UPC da Deezer (659457206536), diferente do barcode do release canônico do MusicBrainz (659457206529).",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2004-03-24"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "2004-03-19"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (2004-03-19), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "artists",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Madvillain; Madlib; MF DOOM (todos como principais)"
+              },
+              {
+                "source": "itunes",
+                "value": null
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Madvillain"
+              }
+            ],
+            "resolution": "Adotado \"Madvillain\" como artista principal, conforme MusicBrainz e a capa do álbum; a Deezer lista os dois integrantes como principais."
+          },
+          {
+            "field": "barcode",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "659457206536"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "659457206529"
+              }
+            ],
+            "resolution": "Adotado o UPC da Deezer; a divergência em relação ao barcode do release do MusicBrainz fica registrada."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "back-to-black",
+      "title": "Back to Black",
+      "artists": [
+        "Amy Winehouse"
+      ],
+      "release_date": "2006-10-30",
+      "tracks": 11,
+      "genres": [
+        "Soul",
+        "R&B",
+        "Pop Soul"
+      ],
+      "label": "Universal Records",
+      "country": "GB",
+      "musicbrainz_release_id": "bef386f1-3b81-461a-85c6-f97a2e61ac9e",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/217795",
+        "https://api.deezer.com/album/217795/tracks",
+        "https://www.deezer.com/album/217795",
+        "https://itunes.apple.com/lookup?id=1440856219&country=us&entity=song",
+        "https://music.apple.com/us/album/back-to-black/1440856219",
+        "https://musicbrainz.org/ws/2/release-group/6eac2e57-ee50-36f8-b0c4-c4c847a2c098?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/6eac2e57-ee50-36f8-b0c4-c4c847a2c098",
+        "https://musicbrainz.org/release/bef386f1-3b81-461a-85c6-f97a2e61ac9e"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "back to black|amy winehouse|2006",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2006-10-30, Universal-Island Records) com 11 faixas; a data original adotada é 2006-10-30.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2006-10-30"
+              },
+              {
+                "source": "itunes",
+                "value": "2006-10-27"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "2006-10-30"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (2006-10-30), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "to-pimp-a-butterfly",
+      "title": "To Pimp a Butterfly",
+      "artists": [
+        "Kendrick Lamar"
+      ],
+      "release_date": "2015-03-15",
+      "tracks": 16,
+      "genres": [
+        "Hip Hop",
+        "Jazz Rap",
+        "Conscious Hip Hop"
+      ],
+      "label": "Aftermath Entertainment",
+      "country": "XW",
+      "musicbrainz_release_id": "2d45efbe-a339-4002-a9a6-6ece0f33b4bf",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/9896728",
+        "https://api.deezer.com/album/9896728/tracks",
+        "https://www.deezer.com/album/9896728",
+        "https://itunes.apple.com/lookup?id=1440871877&country=us&entity=song",
+        "https://music.apple.com/us/album/to-pimp-a-butterfly/1440871877",
+        "https://musicbrainz.org/ws/2/release-group/d9103c72-3807-4378-9ce7-b6f3e8fdd547?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/d9103c72-3807-4378-9ce7-b6f3e8fdd547",
+        "https://musicbrainz.org/release/2d45efbe-a339-4002-a9a6-6ece0f33b4bf"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "to pimp a butterfly|kendrick lamar|2015",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2015-03-16, Aftermath) com 16 faixas; o iTunes lista 17 faixas nessa edição. A tracklist catalogada é a da Deezer.",
+        "conflicts": [
+          {
+            "field": "release_date",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "2015-03-16"
+              },
+              {
+                "source": "itunes",
+                "value": "2015-03-15"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "2015-03-15"
+              }
+            ],
+            "resolution": "Data original do release group no MusicBrainz (2015-03-15), corroborada por release oficial e/ou iTunes. Datas de reedição da Deezer ficam apenas em edition_release_date."
+          },
+          {
+            "field": "track_count",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "16"
+              },
+              {
+                "source": "itunes",
+                "value": "17"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "16 (release canônico de 2015-03-15)"
+              }
+            ],
+            "resolution": "Mantida a tracklist da Deezer (16 faixas), coerente com o release canônico do MusicBrainz."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "blonde",
+      "title": "Blonde",
+      "artists": [
+        "Frank Ocean"
+      ],
+      "release_date": "2016-08-20",
+      "tracks": 17,
+      "genres": [
+        "R&B Alternativo",
+        "Art Pop",
+        "Neo Soul"
+      ],
+      "label": "Boys Don’t Cry",
+      "country": "XW",
+      "musicbrainz_release_id": "8294645a-f996-44b6-9060-7f189b9f59f3",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/344137457",
+        "https://api.deezer.com/album/344137457/tracks",
+        "https://www.deezer.com/album/344137457",
+        "https://musicbrainz.org/ws/2/release-group/0da340a0-6ad7-4fc2-a272-6f94393a7831?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/0da340a0-6ad7-4fc2-a272-6f94393a7831",
+        "https://musicbrainz.org/release/8294645a-f996-44b6-9060-7f189b9f59f3"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "blonde|frank ocean|2016",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2016-08-20, Boys Don't Cry) com 17 faixas; a data original adotada é 2016-08-20.",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "el-mal-querer",
+      "title": "El Mal Querer",
+      "artists": [
+        "ROSALÍA"
+      ],
+      "release_date": "2018-11-02",
+      "tracks": 11,
+      "genres": [
+        "Flamenco",
+        "Art Pop",
+        "R&B Alternativo"
+      ],
+      "label": "Sony Music",
+      "country": "XW",
+      "musicbrainz_release_id": "97385235-42ba-4a83-8002-5b9e5e4f0d16",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/73227952",
+        "https://api.deezer.com/album/73227952/tracks",
+        "https://www.deezer.com/album/73227952",
+        "https://itunes.apple.com/lookup?id=1436309944&country=us&entity=song",
+        "https://music.apple.com/us/album/el-mal-querer/1436309944",
+        "https://musicbrainz.org/ws/2/release-group/bb525db3-81e4-4c05-b529-23fa05f35c12?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/bb525db3-81e4-4c05-b529-23fa05f35c12",
+        "https://musicbrainz.org/release/97385235-42ba-4a83-8002-5b9e5e4f0d16"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "el mal querer|rosalia|2018",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2018-11-02, Columbia) com 11 faixas; a data original adotada é 2018-11-02.",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "amarelo",
+      "title": "AmarElo",
+      "artists": [
+        "Emicida"
+      ],
+      "release_date": "2019-10-30",
+      "tracks": 12,
+      "genres": [
+        "Hip Hop",
+        "Rap Nacional"
+      ],
+      "label": "Laboratório Fantasma",
+      "country": "BR",
+      "musicbrainz_release_id": "da879515-9556-48d8-9663-12ae0e3f62c4",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/115528772",
+        "https://api.deezer.com/album/115528772/tracks",
+        "https://www.deezer.com/album/115528772",
+        "https://itunes.apple.com/lookup?id=1484562276&country=us&entity=song",
+        "https://music.apple.com/us/album/amarelo/1484562276",
+        "https://musicbrainz.org/ws/2/release-group/1ce12884-40b1-4691-b16e-bef85df4e2f0?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/1ce12884-40b1-4691-b16e-bef85df4e2f0",
+        "https://musicbrainz.org/release/da879515-9556-48d8-9663-12ae0e3f62c4"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "amarelo|emicida|2019",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2019-10-30, Sony Music Entertainment) com 12 faixas; o iTunes lista 11. Título de exibição \"AmarElo\" (como na Deezer e no iTunes; o MusicBrainz registra \"Amarelo\" e \"AmarElo\" em releases diferentes). Selo e país foram curados a partir do release \"AmarElo\" de 2019 do MusicBrainz (Laboratório Fantasma, Brasil).",
+        "conflicts": [
+          {
+            "field": "track_count",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "12"
+              },
+              {
+                "source": "itunes",
+                "value": "11"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "12 (release da879515) / 11 (release 558a4093)"
+              }
+            ],
+            "resolution": "Mantida a tracklist da Deezer (12 faixas); o iTunes e um dos releases do MusicBrainz listam 11."
+          },
+          {
+            "field": "label",
+            "values": [
+              {
+                "source": "deezer",
+                "value": "Sony Music Entertainment"
+              },
+              {
+                "source": "itunes",
+                "value": "Laboratório Fantasma (copyright)"
+              },
+              {
+                "source": "musicbrainz",
+                "value": "Stern's Music (release canônico da879515) / Laboratório Fantasma (release 558a4093)"
+              }
+            ],
+            "resolution": "Selo curado \"Laboratório Fantasma\", coerente com o copyright do iTunes e com o release \"AmarElo\" do MusicBrainz; o release canônico de 12 faixas do MusicBrainz trazia o selo/distribuidora \"Stern's Music\"."
+          },
+          {
+            "field": "country",
+            "values": [
+              {
+                "source": "musicbrainz",
+                "value": "sem país no release canônico (da879515); BR no release 558a4093"
+              }
+            ],
+            "resolution": "Adotado BR a partir do release 558a4093 e do selo curado (Laboratório Fantasma)."
+          }
+        ],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "fetch-the-bolt-cutters",
+      "title": "Fetch the Bolt Cutters",
+      "artists": [
+        "Fiona Apple"
+      ],
+      "release_date": "2020-04-17",
+      "tracks": 13,
+      "genres": [
+        "Art Pop",
+        "Indie Pop",
+        "Rock Alternativo"
+      ],
+      "label": "Epic",
+      "country": "XW",
+      "musicbrainz_release_id": "51f08309-cfad-478b-a25d-ee61ba4acc26",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/141631152",
+        "https://api.deezer.com/album/141631152/tracks",
+        "https://www.deezer.com/album/141631152",
+        "https://musicbrainz.org/ws/2/release-group/882db6d8-e28b-46ba-8a30-277e86fbddf7?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/882db6d8-e28b-46ba-8a30-277e86fbddf7",
+        "https://musicbrainz.org/release/51f08309-cfad-478b-a25d-ee61ba4acc26"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "fetch the bolt cutters|fiona apple|2020",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2020-04-17, Epic) com 13 faixas; a data original adotada é 2020-04-17. Sem correspondência confirmada na iTunes Search API.",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "de-primeira",
+      "title": "De Primeira",
+      "artists": [
+        "Marina Sena"
+      ],
+      "release_date": "2021-08-19",
+      "tracks": 10,
+      "genres": [
+        "MPB",
+        "Pop"
+      ],
+      "label": "A Quadrilha",
+      "country": "XW",
+      "musicbrainz_release_id": "c4003ee6-fe7d-4928-a41c-f9f14be3bd77",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/720732981",
+        "https://api.deezer.com/album/720732981/tracks",
+        "https://www.deezer.com/album/720732981",
+        "https://itunes.apple.com/lookup?id=1591996084&country=us&entity=song",
+        "https://music.apple.com/us/album/de-primeira/1591996084",
+        "https://musicbrainz.org/ws/2/release-group/90e84034-a3a3-423b-8688-038130ce14f5?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/90e84034-a3a3-423b-8688-038130ce14f5",
+        "https://musicbrainz.org/release/c4003ee6-fe7d-4928-a41c-f9f14be3bd77"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "de primeira|marina sena|2021",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2021-08-19, selo Marina Sena) com 10 faixas; o selo \"A Quadrilha\" e o país \"XW\" vêm do release canônico do MusicBrainz. Data original 2021-08-19.",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "renaissance",
+      "title": "Renaissance",
+      "artists": [
+        "Beyoncé"
+      ],
+      "release_date": "2022-07-29",
+      "tracks": 16,
+      "genres": [
+        "Pop",
+        "R&B",
+        "Dance-Pop",
+        "House"
+      ],
+      "label": "Columbia",
+      "country": "US",
+      "musicbrainz_release_id": "0d3d47a9-2c33-4d52-a97e-74255bfe6f2d",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/340077257",
+        "https://api.deezer.com/album/340077257/tracks",
+        "https://www.deezer.com/album/340077257",
+        "https://itunes.apple.com/lookup?id=1636789969&country=us&entity=song",
+        "https://music.apple.com/us/album/renaissance/1636789969",
+        "https://musicbrainz.org/ws/2/release-group/2c385052-5083-43a2-b1e5-36566d2ae3c0?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/2c385052-5083-43a2-b1e5-36566d2ae3c0",
+        "https://musicbrainz.org/release/0d3d47a9-2c33-4d52-a97e-74255bfe6f2d"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "renaissance|beyonce|2022",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2022-07-29, Parkwood Entertainment/Columbia) com 16 faixas; a data original adotada é 2022-07-29. Título normalizado de \"RENAISSANCE\" para \"Renaissance\".",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    },
+    {
+      "slug": "brat",
+      "title": "Brat",
+      "artists": [
+        "Charli xcx"
+      ],
+      "release_date": "2024-06-07",
+      "tracks": 15,
+      "genres": [
+        "Hyperpop",
+        "Eletrônico",
+        "Dance-Pop",
+        "Club"
+      ],
+      "label": "Atlantic",
+      "country": "US",
+      "musicbrainz_release_id": "06272341-cea9-42ad-9b0c-6ec47954417c",
+      "spotify_url": null,
+      "sources": [
+        "https://api.deezer.com/album/597350882",
+        "https://api.deezer.com/album/597350882/tracks",
+        "https://www.deezer.com/album/597350882",
+        "https://musicbrainz.org/ws/2/release-group/e0fdb431-0109-420d-8a37-f99eaeb4d671?inc=genres+tags+artist-credits+url-rels&fmt=json",
+        "https://musicbrainz.org/release-group/e0fdb431-0109-420d-8a37-f99eaeb4d671",
+        "https://musicbrainz.org/release/06272341-cea9-42ad-9b0c-6ec47954417c"
+      ],
+      "verified_at": "2026-12-21",
+      "data_quality": {
+        "identity_key": "brat|charli xcx|2024",
+        "release_date_rule": "rg-full-corroborated",
+        "release_date_precision": "day",
+        "edition_note": "Edição digital da Deezer (rel. 2024-06-07, Atlantic Records) com 15 faixas; a data original adotada é 2024-06-07. Título normalizado de \"BRAT\" para \"Brat\". Sem correspondência confirmada na iTunes Search API.",
+        "conflicts": [],
+        "missing_fields": [
+          {
+            "field": "spotify_url",
+            "reason": "Não verificado: não há credenciais da Spotify Web API no ambiente nem link de álbum na página fornecida (https://open.spotify.com/); nenhum ID foi inferido."
+          },
+          {
+            "field": "spotify_id",
+            "reason": "Não verificado: depende de um spotify_url confirmado; mantido nulo em vez de adivinhar."
+          },
+          {
+            "field": "itunes_id",
+            "reason": "Sem correspondência confirmada na iTunes Search API (loja US) em 2026-12-21; itunes_url também fica nulo."
+          },
+          {
+            "field": "catalog_number",
+            "reason": "Não informado no release canônico do MusicBrainz e sem outra fonte verificável; mantido nulo."
+          },
+          {
+            "field": "original_title",
+            "reason": "Não aplicável: todas as fontes consultadas usam o mesmo título; mantido nulo por não haver título original distinto."
+          }
+        ]
+      }
+    }
+  ]
+}

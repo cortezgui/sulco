@@ -1,0 +1,407 @@
+/* ═══════════════════════════════════════════════════════════════
+   SULCO — Estatísticas e gráficos
+   ═══════════════════════════════════════════════════════════════ */
+
+.stats-view {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+.metric-grid--five {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin-bottom: 24px;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 90, 54, 0.08), transparent 55%),
+    linear-gradient(180deg, #201c18, #191613);
+  min-width: 0;
+}
+.metric-card__icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  border-radius: 11px;
+  background: var(--surface-3);
+  color: var(--lime);
+}
+.metric-card__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.metric-card__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.4vw, 2.15rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.metric-card__value--sm {
+  font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.metric-card__hint {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* ───────────────────────── Destaques ───────────────────────── */
+
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.insight-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(150deg, rgba(215, 255, 63, 0.08), transparent 52%),
+    linear-gradient(180deg, #201c18, #191613);
+  min-width: 0;
+}
+.insight-card > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+.insight-card .mono-label {
+  margin-bottom: 5px;
+  font-size: 0.58rem;
+  color: var(--lime);
+}
+.insight-card strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--cream);
+  overflow-wrap: anywhere;
+}
+.insight-card > span:not(.mono-label),
+.insight-card > div > span:not(.mono-label) {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.insight-card .text-link {
+  margin-top: 9px;
+  font-size: 0.82rem;
+}
+.insight-card--album {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+.insight-card__cover {
+  flex: 0 0 78px;
+  width: 78px;
+  height: 78px;
+  border-radius: 12px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.42);
+}
+
+/* ───────────────────────── Painéis de gráficos ───────────────────────── */
+
+.stats-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.stats-panels--two {
+  margin-top: 4px;
+}
+
+/* Gráfico de barras verticais por mês */
+.bar-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  height: 214px;
+  padding: 6px 2px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.bar-chart__col {
+  flex: 1 0 26px;
+  min-width: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+}
+.bar-chart__value {
+  min-height: 15px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--cream-dim);
+  line-height: 1;
+}
+.bar-chart__track {
+  flex: 1;
+  width: 100%;
+  max-width: 34px;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 8px 8px 4px 4px;
+  background:
+    repeating-linear-gradient(to top, rgba(255, 244, 224, 0.04) 0 1px, transparent 1px 26px),
+    rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+}
+.bar-chart__bar {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 7px 7px 3px 3px;
+  background: linear-gradient(180deg, #ff8a5c, var(--coral) 55%, #d63f1f);
+  box-shadow: 0 -2px 12px rgba(255, 90, 54, 0.3);
+  transition: height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bar-chart__col:hover .bar-chart__bar {
+  background: linear-gradient(180deg, #f0ffa8, var(--lime) 60%, #a9d41c);
+  box-shadow: 0 -2px 12px rgba(215, 255, 63, 0.3);
+}
+.bar-chart__label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1.2;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.bar-chart__label small {
+  font-size: 0.52rem;
+  color: var(--faint);
+}
+
+/* Ranking de gêneros / artistas */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.rank-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.rank-row__pos {
+  flex: 0 0 24px;
+  padding-top: 1px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: var(--lime);
+}
+.rank-row__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.rank-row__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rank-row__name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--cream);
+  text-decoration: none;
+  line-height: 1.3;
+}
+.rank-row__name:hover {
+  color: var(--coral);
+}
+.rank-row__meta {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rank-row__track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.rank-row__track > span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral), #ff9a5c);
+  transition: width 0.45s ease;
+}
+.rank-row--plain .rank-row__body {
+  padding-bottom: 2px;
+}
+
+/* Décadas */
+.decade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.decade-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.decade-row__label {
+  flex: 0 0 46px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--cream-dim);
+}
+.decade-row__track {
+  flex: 1;
+  height: 16px;
+  display: flex;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+.decade-row__track > span {
+  display: block;
+  height: 100%;
+  min-width: 5px;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.17) 0 4px, transparent 4px 8px),
+    linear-gradient(90deg, #c9ee36, var(--lime));
+  transition: width 0.45s ease;
+}
+.decade-row__count {
+  flex: 0 0 30px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Álbuns mais ouvidos */
+.top-album-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.top-album {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  text-decoration: none;
+  transition: background-color 0.16s ease;
+}
+.top-album:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.top-album__cover {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  border-radius: 9px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
+}
+.top-album__meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.top-album__meta strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  color: var(--cream);
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-album:hover .top-album__meta strong {
+  color: var(--coral);
+}
+.top-album__meta > span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.top-album__count {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.top-album__count strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--lime);
+}
+.top-album__count small {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.stats-view--compact .metric-grid {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.stats-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}

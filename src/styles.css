@@ -1,0 +1,10 @@
+/* Sulco — ponto de entrada dos estilos (ordem importa: base → shell → componentes → páginas → ajustes → responsivo) */
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/components.css';
+@import './styles/pages.css';
+@import './styles/stats.css';
+@import './styles/social.css';
+@import './styles/transparency.css';
+@import './styles/misc.css';
+@import './styles/responsive.css';

@@ -1,0 +1,341 @@
+/* ═══════════════════════════════════════════════════════════════
+   SULCO — Formulários em modal, confirmações e ajustes finais
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ───────────────────────── Log de audição ───────────────────────── */
+
+.log-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.log-form__album {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.24);
+}
+.log-form__cover {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 9px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+.log-form__album > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.log-form__album .mono-label {
+  font-size: 0.54rem;
+  color: var(--faint);
+}
+.log-form__album strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--cream);
+  line-height: 1.22;
+}
+.log-form__album .muted {
+  font-size: 0.8rem;
+}
+.log-form__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.field--grow {
+  flex: 1;
+  min-width: 180px;
+}
+.log-form__relisten {
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px 2px 0;
+}
+.log-form__relisten > span {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--cream-dim);
+  white-space: nowrap;
+}
+.log-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.log-form__new {
+  margin-right: auto;
+}
+.log-form__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-left: auto;
+}
+
+/* ───────────────────────── Salvar em lista ───────────────────────── */
+
+.save-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.save-list > p {
+  margin: 0;
+  font-size: 0.86rem;
+}
+.save-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.save-list__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--cream);
+  text-align: left;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+.save-list__row:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+}
+.save-list__row.is-included {
+  border-color: rgba(215, 255, 63, 0.36);
+  background: var(--lime-soft);
+}
+.save-list__row:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.save-list__check {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--cream-dim);
+}
+.save-list__row.is-included .save-list__check {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: #182000;
+}
+.save-list__meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.save-list__meta strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.save-list__meta small {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--muted);
+}
+.save-list__state {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.save-list__row.is-included .save-list__state {
+  color: var(--lime);
+}
+.save-list__create {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.save-list__create .mono-label {
+  font-size: 0.58rem;
+  color: var(--faint);
+}
+.save-list__create-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.save-list__create-row .input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ───────────────────────── Confirmação de exclusão ───────────────────────── */
+
+.confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.confirm-dialog p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.62;
+}
+.confirm-dialog strong {
+  color: var(--cream);
+  font-weight: 600;
+}
+.confirm-dialog__album {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.24);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--cream);
+  line-height: 1.35;
+}
+
+/* ───────────────────────── Ajustes de listas / landing ───────────────────────── */
+
+.list-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.list-card__body .list-card__meta {
+  margin-top: auto;
+}
+
+.album-grid--landing {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 26px 20px;
+}
+
+.landing__section-note {
+  margin: 14px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+/* 404 */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 640px;
+  padding: 46px 0 30px;
+}
+.not-found .display-xl {
+  margin: 0;
+}
+.not-found .button-row {
+  margin-top: 8px;
+}
+
+/* Ajustes finos de páginas */
+.album-page,
+.artist-page,
+.explore,
+.lists-page,
+.list-detail-page,
+.community-page,
+.library-page,
+.feed-page,
+.search-page,
+.stats-page,
+.diary-page {
+  display: block;
+  min-width: 0;
+}
+.album-hero__genres {
+  margin-top: 2px;
+}
+.album-hero__sep {
+  color: var(--faint);
+}
+.topbar__login {
+  white-space: nowrap;
+}
+.sidebar__auth {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sidebar__auth .btn {
+  gap: 7px;
+}
+
+.required-note {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Textos longos de fontes e conflitos */
+.quality-block li strong {
+  font-family: var(--font-body);
+}
+.album-hero__listen .mono-label {
+  font-size: 0.56rem;
+  color: var(--faint);
+}
+
+/* Animações suaves para quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

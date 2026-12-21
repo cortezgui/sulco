@@ -1,0 +1,71 @@
+import { makeIdentityKey } from '../scripts/catalog-lib.mjs';
+
+/** Álbum de fixture válido para testes de validação, mesclagem e importação. */
+export function makeAlbum(overrides = {}) {
+  return {
+    slug: 'kind-of-blue',
+    album_title: 'Kind of Blue',
+    original_title: null,
+    artists: ['Miles Davis'],
+    featured_artists: [],
+    release_date: '1959-08-17',
+    edition_title: 'Kind of Blue',
+    edition_release_date: '2020-01-01',
+    cover_url: 'https://cdn-images.dzcdn.net/images/cover/example/1000x1000.jpg',
+    cover_source: 'Deezer',
+    genres: ['Jazz'],
+    genre_sources: { Jazz: ['deezer'] },
+    track_count: 2,
+    total_duration_ms: 600000,
+    tracks: [
+      { position: 1, title: 'So What', duration_ms: 300000, artists: ['Miles Davis'] },
+      { position: 2, title: 'Freddie Freeloader', duration_ms: 300000, artists: ['Miles Davis'] },
+    ],
+    record_type: 'Album',
+    label: 'Columbia',
+    country: 'US',
+    catalog_number: null,
+    barcode: null,
+    spotify_url: null,
+    spotify_id: null,
+    spotify_url_status: 'nao_verificado',
+    deezer_id: '1441464',
+    deezer_url: 'https://www.deezer.com/album/1441464',
+    itunes_id: '268443092',
+    itunes_url: 'https://music.apple.com/us/album/268443092',
+    musicbrainz_release_id: '11111111-1111-1111-1111-111111111111',
+    musicbrainz_release_group_id: '22222222-2222-2222-2222-222222222222',
+    musicbrainz_url: 'https://musicbrainz.org/release/11111111-1111-1111-1111-111111111111',
+    sources: ['https://api.deezer.com/album/1441464', 'https://musicbrainz.org/release/11111111-1111-1111-1111-111111111111'],
+    verified_at: '2026-12-21',
+    editorial_note: null,
+    editorial_pick: false,
+    manual_fields: ['editorial_pick'],
+    data_quality: { identity_key: makeIdentityKey({ album_title: 'Kind of Blue', artists: ['Miles Davis'], release_date: '1959-08-17' }) },
+    ...overrides,
+  };
+}
+
+export function makeSecondAlbum(overrides = {}) {
+  return makeAlbum({
+    slug: 'blue',
+    album_title: 'Blue',
+    artists: ['Joni Mitchell'],
+    release_date: '1971-06-22',
+    genre_sources: { Folk: ['deezer'] },
+    genres: ['Folk'],
+    track_count: 1,
+    total_duration_ms: 1000,
+    tracks: [{ position: 1, title: 'All I Want', duration_ms: 1000, artists: ['Joni Mitchell'] }],
+    deezer_id: '254297',
+    deezer_url: 'https://www.deezer.com/album/254297',
+    itunes_id: '1492263092',
+    itunes_url: 'https://music.apple.com/us/album/1492263092',
+    musicbrainz_release_id: '33333333-3333-3333-3333-333333333333',
+    musicbrainz_release_group_id: '44444444-4444-4444-4444-444444444444',
+    musicbrainz_url: 'https://musicbrainz.org/release/33333333-3333-3333-3333-333333333333',
+    sources: ['https://api.deezer.com/album/254297'],
+    data_quality: { identity_key: makeIdentityKey({ album_title: 'Blue', artists: ['Joni Mitchell'], release_date: '1971-06-22' }) },
+    ...overrides,
+  });
+}
