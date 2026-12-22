@@ -89,9 +89,12 @@ ser executados nesta ordem:
      (catálogo leitura pública; perfis/diário/favoritos/seguidores leitura pública e
      escrita só do dono; listas privadas, itens e atividades de listas privadas visíveis
      apenas para o dono; rate limiting inacessível a `anon`/`authenticated`);
-   - liga RLS em `storage.objects`, cria/atualiza o bucket público `avatars` com limite
-     de 2 MB e MIME `image/jpeg`, `image/png`, `image/webp`, e cria policies de leitura
-     pública e escrita/exclusão apenas na pasta do próprio usuário.
+   - cria/atualiza o bucket público `avatars` com limite de 2 MB e MIME `image/jpeg`,
+     `image/png`, `image/webp`, e cria policies de leitura pública e escrita/exclusão
+     apenas na pasta do próprio usuário. A RLS de `storage.objects` **já vem habilitada
+     por padrão** no Supabase; a migração não executa `ALTER TABLE` nesse schema porque
+     o Supabase bloqueia alterações em `storage` (erro `must be owner of table objects`,
+     SQLSTATE 42501) — criar/substituir policies continua permitido.
 
 **Como aplicar (opção A — painel, mais simples):**
 
@@ -214,7 +217,10 @@ Em **Storage** confira:
 
 - Bucket `avatars`: **Public** ligado, limite **2 MB**, MIME permitidos `image/jpeg`,
   `image/png`, `image/webp`.
-- RLS em `storage.objects` habilitado; leitura pública; insert/update/delete apenas quando
+- RLS em `storage.objects`: já vem **habilitada por padrão** no Supabase (a migração não
+  executa `ALTER TABLE`, apenas cria as policies). Confira em **Storage → Policies** ou com
+  `select relrowsecurity from pg_class where oid = 'storage.objects'::regclass;` (deve
+  retornar `true`). Leitura pública; insert/update/delete apenas quando
   `(storage.foldername(name))[1] = auth.uid()::text` (o servidor envia para
   `<user_id>/avatar-<timestamp>-<random>.<ext>`).
 - O servidor valida tamanho, MIME declarado e **magic bytes** antes de enviar
@@ -639,6 +645,7 @@ usuários.
 | `/redefinir-senha` mostra link inválido mesmo logado | Sessão normal (sem `rc`/`amr recovery`) | É o comportamento esperado: solicite um novo link em `/esqueci-senha`. |
 | `invalid_username` em seed/trigger | Username fora de `^[a-z0-9_]{3,20}$` | Corrija o username (o seed usa `lua`, 3 letras). |
 | `permission denied for table ...` | Migração de RLS/grants não aplicada ou ordem errada | Reaplique as duas migrações na ordem; confirme RLS e policies. |
+| `must be owner of table objects` (SQLSTATE 42501) ao rodar a 2ª migração | Supabase bloqueia `ALTER TABLE` no schema `storage`; a RLS de `storage.objects` já está ligada por padrão | Use a versão atual de `20261222000200_rls_storage.sql` (sem `alter table storage.objects enable row level security`) e reaplique; as policies são criadas normalmente. Se copiou uma versão antiga, remova essa linha. |
 | Upload de avatar retorna 403 | Policies de Storage/bucket ausentes ou pasta ≠ id do usuário | Reaplique `20261222000200_rls_storage.sql`; confira bucket `avatars` e RLS em `storage.objects`. |
 | Upload 413/415 | Arquivo > 2 MB ou tipo inválido (inclusive magic bytes) | Use JPEG/PNG/WebP até 2 MB; o frontend e o backend validam. |
 | Muitas conexões no Postgres | Pool alto × muitas instâncias ou uso de conexão direta | Use pooler 6543, `SUPABASE_DB_POOL_MAX=3`, monitore no Supabase. |

@@ -56,6 +56,10 @@ async function createTestDb() {
       select (string_to_array(name, '/'))[1:greatest(array_length(string_to_array(name, '/'), 1) - 1, 0)]
     $$;
 
+    -- No Supabase a RLS de storage.objects já vem habilitada por padrão (e não pode
+    -- ser alterada pelo usuário); reproduzimos esse estado no bootstrap de teste.
+    alter table storage.objects enable row level security;
+
     grant usage on schema public to anon, authenticated;
     grant usage on schema auth to anon, authenticated;
     grant usage on schema storage to anon, authenticated;

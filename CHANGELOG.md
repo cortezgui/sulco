@@ -31,6 +31,7 @@ Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato 
 - `tests/security.test.mjs` e `server/api.mjs`: erros de autenticação/permissão e fluxos de recuperação ajustados ao provedor Supabase.
 - `ResetPasswordPage`: sessão logada comum não vê mais o formulário de redefinição (backend já bloqueava com 403); `/api/auth/me` informa `recovery` para a UI.
 - `vercel.json`: `includeFiles` inclui explicitamente `data/albums.json`, `data/catalog-report.json` e `database/schema.sql`.
+- `supabase/migrations/20261222000200_rls_storage.sql`: removido `alter table storage.objects enable row level security` — o Supabase bloqueia `ALTER TABLE` no schema `storage` (SQLSTATE 42501 `must be owner of table objects`) e já mantém RLS habilitada em `storage.objects` por padrão; as policies de Storage continuam sendo criadas. O bootstrap do PGlite (`tests/pglite-server.mjs`, `tests/rls.test.mjs`) passou a habilitar RLS em `storage.objects` para reproduzir o Supabase.
 - Correções de segurança da Fase 1 (commit `de021d8` local): backup SQLite, SEC-005 em SQLite, senha mínima 10 com blocklist, `.gitignore` e registro em `BUGS_AND_SECURITY.md`.
 
 ### Observações e limitações desta entrega

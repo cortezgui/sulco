@@ -234,7 +234,11 @@ create policy activities_delete_own on public.activities for delete to authentic
 -- STORAGE — bucket público de avatares com escrita restrita à pasta do usuário
 -- Limite: 2 MB; tipos: JPEG, PNG, WebP.
 -- ─────────────────────────────────────────────────────────────
-alter table storage.objects enable row level security;
+-- No Supabase a RLS de storage.objects já vem habilitada por padrão e o schema
+-- `storage` é gerenciado pelo serviço: desde 2025 o PostgreSQL do Supabase bloqueia
+-- `ALTER TABLE storage.objects ...` (inclusive ENABLE ROW LEVEL SECURITY) com
+-- "must be owner of table objects" (SQLSTATE 42501). Criar/substituir policies
+-- continua permitido, então não há ALTER TABLE aqui de propósito.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('avatars', 'avatars', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])

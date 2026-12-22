@@ -49,7 +49,7 @@ Browser → Vercel CDN (dist/ estático) + função serverless api/index.mjs (/a
 - **Perfil:** `public.users` (`id uuid` = `auth.users.id`, sem e-mail/senha) criado por trigger
   `public.handle_new_user()` a partir de `raw_user_meta_data` (`username`, `display_name`, `avatar_color`);
   username único case-insensitive (`^[a-z0-9_]{3,20}$`).
-- **RLS:** habilitada em todas as tabelas públicas e em `storage.objects`; `anon`/`authenticated` só têm grants
+- **RLS:** habilitada em todas as tabelas públicas e em `storage.objects` (esta última já vem habilitada por padrão no Supabase; a migração só cria policies, pois o Supabase bloqueia `ALTER TABLE` no schema `storage` desde 2025). `anon`/`authenticated` só têm grants
   mínimos. Listas privadas, itens e atividades de listas privadas ficam restritos ao dono no banco e também no
   filtro da aplicação. `public.meta` e schema `private` não são acessíveis por `anon`/`authenticated`.
 - **Storage:** somente avatares; upload binário via `express.raw` (limite 2 MB, corpo binário sem base64), validação
@@ -110,7 +110,7 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 | Arquivo / pasta | Conteúdo |
 |---|---|
 | `supabase/migrations/20261222000100_schema.sql` | Schema PostgreSQL completo: `private`, `meta`, catálogo, usuários uuid, diário/favoritos/listas/follows/curtidas/atividades, índices, trigger de perfil, rate limiting. Idempotente. |
-| `supabase/migrations/20261222000200_rls_storage.sql` | Grants mínimos, RLS e policies em todas as tabelas públicas, RLS/policies/bucket `avatars` no Storage. Idempotente. |
+| `supabase/migrations/20261222000200_rls_storage.sql` | Grants mínimos, RLS e policies em todas as tabelas públicas, policies/bucket `avatars` no Storage (a RLS de `storage.objects` já vem habilitada pelo Supabase; sem `ALTER TABLE` no schema `storage`). Idempotente. |
 | `server/supabase.mjs` | Provedor Supabase Auth/Storage (`signUp`, `signInWithPassword`, `verifyOtp`, refresh, `getClaims` com cache, logout local/others/global, updatePassword, reset/resend, upload/delete avatar). |
 | `server/auth.mjs` | Cookie BFF `sulco_auth`, `attachUser()` com refresh e self-heal de perfil, `requireAuth`, `isDemoDisabled`, `safeNextPath`, `siteUrl`. |
 | `server/db.mjs` | Pool `pg`, parsers, `withAnon`/`withUser`/`withAdmin`, rate limiting no Postgres, helpers. |
@@ -195,6 +195,7 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 | 2026-12-22 | Rate limit em memória não valia entre instâncias serverless (SEC-004). | Contador atômico em `private.rate_limits` via `private.hit_rate_limit`; teste com duas instâncias. |
 | 2026-12-22 | `/redefinir-senha` mostrava formulário para sessão normal sem flag de recuperação (SEC-011). | `/api/auth/me` informa `recovery`; frontend exibe tela de link inválido fora de sessão recovery; backend continua exigindo `rc`/`amr recovery`. |
 | 2026-12-22 | Cabeçalhos de segurança ausentes nos estáticos da Vercel (SEC-007). | Headers/CSP adicionados em `vercel.json` e `server/app.mjs`; cache imutável para assets. |
+| 2026-12-22 | 2ª migração falhava no SQL Editor do Supabase com `must be owner of table objects` (SQLSTATE 42501) em `alter table storage.objects enable row level security`. | Removido o `ALTER TABLE` (o Supabase já habilita RLS em `storage.objects` por padrão e bloqueia alterações no schema `storage`); policies continuam sendo criadas. O bootstrap do PGlite passou a habilitar RLS em `storage.objects` para reproduzir o Supabase nos testes. |
 
 ## Deploy na Vercel + Supabase (planejado/operacional)
 
