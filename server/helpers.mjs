@@ -272,6 +272,8 @@ export function addActivity(db, { userId, type, albumId = null, entryId = null, 
 
 export function getListSummary(db, row, viewerId = null, { includeItems = true } = {}) {
   if (!row) return null;
+  // Listas privadas nunca são serializadas para quem não é o dono.
+  if (!row.is_public && (viewerId == null || viewerId !== row.user_id)) return null;
   const ownerRow = db.prepare('SELECT id, username, display_name, avatar_color FROM users WHERE id = ?').get(row.user_id);
   const itemRows = db
     .prepare(
@@ -387,9 +389,15 @@ export function getFeedItems(db, viewerId, { limit = 30 } = {}) {
       const actor = { id: actorRow.id, username: actorRow.username, displayName: actorRow.display_name, avatarColor: actorRow.avatar_color };
       const album = row.album_id ? getAlbumSummaryById(db, row.album_id, viewerId) : null;
       const entry = row.entry_id ? getEntry(db, row.entry_id, viewerId) : null;
-      const list = row.list_id
-        ? getListSummary(db, db.prepare('SELECT * FROM lists WHERE id = ?').get(row.list_id), viewerId, { includeItems: false })
-        : null;
+      let list = null;
+      if (row.list_id) {
+        const listRow = db.prepare('SELECT * FROM lists WHERE id = ?').get(row.list_id);
+        if (!listRow) return null;
+        // Atividade de lista privada só aparece para o próprio dono.
+        if (!listRow.is_public && (viewerId == null || listRow.user_id !== viewerId)) return null;
+        list = getListSummary(db, listRow, viewerId, { includeItems: false });
+        if (!list) return null;
+      }
       let targetUser = null;
       if (row.target_user_id) {
         const targetRow = db.prepare('SELECT id, username, display_name, avatar_color FROM users WHERE id = ?').get(row.target_user_id);

@@ -6,6 +6,9 @@ import { nowIso, transaction, ROOT } from './db.mjs';
 import {
   hashPassword,
   verifyPassword,
+  isLegacyPasswordHash,
+  timingEqualizer,
+  hashSessionToken,
   createSession,
   setSessionCookie,
   clearSessionCookie,
@@ -33,6 +36,91 @@ import {
 import { isValidDate, slugify } from '../scripts/catalog-lib.mjs';
 
 const RESERVED_USERNAMES = new Set(['admin', 'sulco', 'api', 'login', 'entrar', 'criar-conta', 'u', 'me', 'dados']);
+
+/*
+ * Limitação de tentativas em memória (por processo). Suficiente para uma
+ * instância/lambda; em ambientes com múltiplas réplicas o limite vale por
+ * réplica (limitação registrada em BUGS_AND_SECURITY.md — SEC-004).
+ */
+const LOGIN_WINDOW_MS = 10 * 60 * 1000; // 10 minutos
+const LOGIN_MAX_FAILURES = 10;
+const REGISTER_WINDOW_MS = 60 * 60 * 1000; // 1 hora
+const REGISTER_MAX_PER_IP = 5;
+const RATE_MAP_MAX_KEYS = 10_000;
+
+const loginFailures = new Map(); // chave -> { count, firstAt }
+const registerHits = new Map(); // chave -> { count, firstAt }
+
+function pruneRateMap(map, windowMs, now = Date.now()) {
+  for (const [key, entry] of map) {
+    if (now - entry.firstAt > windowMs) map.delete(key);
+  }
+  if (map.size > RATE_MAP_MAX_KEYS) map.clear();
+}
+
+function rateKey(req, suffix) {
+  return `${req.ip ?? 'ip-desconhecido'}|${suffix}`;
+}
+
+function loginLimitState(req, login) {
+  pruneRateMap(loginFailures, LOGIN_WINDOW_MS);
+  const key = rateKey(req, String(login).trim().toLowerCase());
+  const entry = loginFailures.get(key);
+  if (entry && entry.count >= LOGIN_MAX_FAILURES) {
+    const retryAfterMs = LOGIN_WINDOW_MS - (Date.now() - entry.firstAt);
+    return { key, blocked: true, retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)) };
+  }
+  return { key, blocked: false, retryAfterSeconds: 0 };
+}
+
+function recordLoginFailure(key) {
+  const entry = loginFailures.get(key);
+  if (!entry) loginFailures.set(key, { count: 1, firstAt: Date.now() });
+  else entry.count += 1;
+}
+
+function clearLoginFailures(key) {
+  loginFailures.delete(key);
+}
+
+function limitRegister(req) {
+  pruneRateMap(registerHits, REGISTER_WINDOW_MS);
+  const key = rateKey(req, 'register');
+  const entry = registerHits.get(key);
+  if (entry && entry.count >= REGISTER_MAX_PER_IP) return true;
+  registerHits.set(key, { count: (entry?.count ?? 0) + 1, firstAt: entry?.firstAt ?? Date.now() });
+  return false;
+}
+
+// Senhas triviais bloqueadas no cadastro (comparação em caixa baixa).
+const WEAK_PASSWORDS = new Set([
+  'sulco1234',
+  'password',
+  'password1',
+  'password12',
+  'password123',
+  '1234567890',
+  '123456789',
+  '12345678',
+  'qwerty123',
+  'qwerty1234',
+  'qwertyuiop',
+  'senha123',
+  'senha1234',
+  'senha12345',
+  'secreta123',
+  'admin1234',
+  'admin12345',
+  'letmein123',
+  'iloveyou1',
+  'abcd123456',
+  'trocar123',
+  'sulco12345',
+]);
+
+// Mensagem única para duplicidade de username OU e-mail: não permite
+// descobrir quais e-mails possuem cadastro (anti-enumeração).
+const DUPLICATE_ACCOUNT_MESSAGE = 'Não foi possível criar a conta: nome de usuário ou e-mail já está em uso.';
 
 function parseId(value) {
   const n = Number(value);
@@ -268,6 +356,10 @@ export function createApiRouter(db) {
 
   // ───────────────────────────── AUTH ─────────────────────────────
   api.post('/auth/register', (req, res) => {
+    if (limitRegister(req)) {
+      res.setHeader('Retry-After', '3600');
+      return fail(res, 429, 'Muitas contas criadas a partir desta rede. Tente novamente mais tarde.');
+    }
     const schema = z.object({
       username: z
         .string()
@@ -276,7 +368,11 @@ export function createApiRouter(db) {
         .regex(/^[a-z0-9_]{3,20}$/, 'Use de 3 a 20 caracteres: letras minúsculas, números ou _ (sem espaços).'),
       displayName: z.string().trim().min(2, 'Informe seu nome (mínimo 2 caracteres).').max(40, 'Nome muito longo.'),
       email: z.string().trim().toLowerCase().email('E-mail inválido.'),
-      password: z.string().min(8, 'A senha precisa ter ao menos 8 caracteres.').max(72),
+      password: z
+        .string()
+        .min(10, 'A senha precisa ter ao menos 10 caracteres.')
+        .max(72)
+        .refine((v) => !WEAK_PASSWORDS.has(v.toLowerCase()), 'Escolha uma senha menos previsível.'),
     });
     const data = validate(schema, readJsonBody(req), res);
     if (!data) return;
@@ -285,14 +381,23 @@ export function createApiRouter(db) {
       .prepare('SELECT id, username, email FROM users WHERE username = ? OR email = ?')
       .get(data.username, data.email);
     if (existing) {
-      return fail(res, 409, existing.username.toLowerCase() === data.username ? 'Este nome de usuário já está em uso.' : 'Este e-mail já está cadastrado.');
+      return fail(res, 409, DUPLICATE_ACCOUNT_MESSAGE);
     }
     const colors = AVATAR_COLORS;
     const color = colors[Math.floor(Math.random() * colors.length)];
-    const result = db
-      .prepare('INSERT INTO users (username, email, display_name, password_hash, bio, avatar_color, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(data.username, data.email, data.displayName, hashPassword(data.password), '', color, nowIso());
-    const userId = Number(result.lastInsertRowid);
+    let userId;
+    try {
+      const result = db
+        .prepare('INSERT INTO users (username, email, display_name, password_hash, bio, avatar_color, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+        .run(data.username, data.email, data.displayName, hashPassword(data.password), '', color, nowIso());
+      userId = Number(result.lastInsertRowid);
+    } catch (error) {
+      // Corrida concorrente no UNIQUE: mesma mensagem genérica, nunca um 500.
+      const isUniqueViolation =
+        String(error?.code ?? '').includes('SQLITE_CONSTRAINT') || String(error?.message ?? '').includes('UNIQUE');
+      if (isUniqueViolation) return fail(res, 409, DUPLICATE_ACCOUNT_MESSAGE);
+      throw error;
+    }
     const session = createSession(db, userId);
     setSessionCookie(res, session.token, session.expiresAt);
     const row = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
@@ -306,18 +411,39 @@ export function createApiRouter(db) {
     });
     const data = validate(schema, readJsonBody(req), res);
     if (!data) return;
+    const limit = loginLimitState(req, data.login);
+    if (limit.blocked) {
+      res.setHeader('Retry-After', String(limit.retryAfterSeconds));
+      return fail(res, 429, 'Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.');
+    }
     const row = db
       .prepare('SELECT * FROM users WHERE lower(email) = lower(?) OR lower(username) = lower(?)')
       .get(data.login, data.login.replace(/^@/, ''));
-    if (!row || !verifyPassword(data.password, row.password_hash)) {
+    if (!row) {
+      // Equalização de tempo: mesmo trabalho de hash quando a conta não existe,
+      // para não revelar a existência de cadastro pela demora da resposta.
+      timingEqualizer(data.password);
+      recordLoginFailure(limit.key);
       return fail(res, 401, 'E-mail/usuário ou senha incorretos.');
     }
+    if (!verifyPassword(data.password, row.password_hash)) {
+      recordLoginFailure(limit.key);
+      return fail(res, 401, 'E-mail/usuário ou senha incorretos.');
+    }
+    // Upgrade transparente: hashes legados (scrypt N=16384) viram o formato atual.
+    if (isLegacyPasswordHash(row.password_hash)) {
+      db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(data.password), row.id);
+    }
+    clearLoginFailures(limit.key);
     const session = createSession(db, row.id);
     setSessionCookie(res, session.token, session.expiresAt);
     res.json({ user: clientUser(row) });
   });
 
   api.post('/auth/demo', (_req, res) => {
+    if (process.env.SULCO_DISABLE_DEMO === 'true') {
+      return fail(res, 404, 'Conta de demonstração indisponível.');
+    }
     const row = db.prepare("SELECT * FROM users WHERE username = 'marina'").get();
     if (!row) return fail(res, 404, 'Conta de demonstração indisponível. Rode npm run db:reset.');
     const session = createSession(db, row.id);
@@ -329,6 +455,14 @@ export function createApiRouter(db) {
     destroySession(db, req.sessionToken);
     clearSessionCookie(res);
     res.json({ ok: true });
+  });
+
+  // Encerra todas as OUTRAS sessões do usuário logado (a atual é mantida).
+  api.delete('/me/sessions', requireAuth, (req, res) => {
+    const result = db
+      .prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?')
+      .run(req.user.id, hashSessionToken(req.sessionToken));
+    res.json({ revoked: Number(result.changes ?? 0) });
   });
 
   api.get('/auth/me', (req, res) => {
@@ -999,21 +1133,18 @@ export function createApiRouter(db) {
     return db.prepare('SELECT * FROM users WHERE lower(username) = lower(?)').get(username);
   }
 
-  function relationCards(userId, direction) {
+  function relationCards(userId, direction, viewerId) {
     const rows =
       direction === 'followers'
         ? db.prepare('SELECT u.* FROM follows f JOIN users u ON u.id = f.follower_id WHERE f.following_id = ? ORDER BY f.created_at DESC').all(userId)
         : db.prepare('SELECT u.* FROM follows f JOIN users u ON u.id = f.following_id WHERE f.follower_id = ? ORDER BY f.created_at DESC').all(userId);
-    return rows.map((u) => getUserCard(db, u, currentViewerId));
+    return rows.map((u) => getUserCard(db, u, viewerId));
   }
-  // currentViewerId é definido por requisição antes de chamar relationCards (evita repetir parâmetro em templates).
-  let currentViewerId = null;
 
   api.get('/users/:username', (req, res) => {
     const row = userByUsername(req.params.username);
     if (!row) return fail(res, 404, 'Perfil não encontrado.');
     const viewerId = req.user?.id ?? null;
-    currentViewerId = viewerId;
     const card = getUserCard(db, row, viewerId);
     const favorites = db
       .prepare('SELECT album_id FROM favorites WHERE user_id = ? ORDER BY created_at DESC')
@@ -1034,23 +1165,21 @@ export function createApiRouter(db) {
       reviews,
       lists,
       stats: computeUserStats(db, row.id, null),
-      followers: relationCards(row.id, 'followers'),
-      following: relationCards(row.id, 'following'),
+      followers: relationCards(row.id, 'followers', viewerId),
+      following: relationCards(row.id, 'following', viewerId),
     });
   });
 
   api.get('/users/:username/followers', (req, res) => {
     const row = userByUsername(req.params.username);
     if (!row) return fail(res, 404, 'Perfil não encontrado.');
-    currentViewerId = req.user?.id ?? null;
-    res.json({ users: relationCards(row.id, 'followers') });
+    res.json({ users: relationCards(row.id, 'followers', req.user?.id ?? null) });
   });
 
   api.get('/users/:username/following', (req, res) => {
     const row = userByUsername(req.params.username);
     if (!row) return fail(res, 404, 'Perfil não encontrado.');
-    currentViewerId = req.user?.id ?? null;
-    res.json({ users: relationCards(row.id, 'following') });
+    res.json({ users: relationCards(row.id, 'following', req.user?.id ?? null) });
   });
 
   api.get('/community', (req, res) => {

@@ -4,10 +4,12 @@ database/*.db
 database/*.db-*
 database/*.sqlite
 .env
-.env.local
+.env.*
+!.env.example
 *.log
 .DS_Store
 Thumbs.db
 .vite/
 coverage/
 .vercel/
+coverage/

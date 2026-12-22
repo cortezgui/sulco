@@ -31,7 +31,7 @@ export function RegisterPage() {
       return setError('O nome de usuário deve ter de 3 a 20 caracteres, usando apenas letras minúsculas, números ou _.');
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Informe um e-mail válido.');
-    if (password.length < 8) return setError('A senha precisa ter ao menos 8 caracteres.');
+    if (password.length < 10) return setError('A senha precisa ter ao menos 10 caracteres.');
     if (password !== confirm) return setError('As duas senhas não são iguais.');
 
     setBusy(true);
@@ -88,7 +88,7 @@ export function RegisterPage() {
           <label className="field">
             <span className="field__label">
               <span>Senha</span>
-              <span className="field__hint">mín. 8 caracteres</span>
+              <span className="field__hint">mín. 10 caracteres</span>
             </span>
             <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" placeholder="••••••••" disabled={busy} />
           </label>

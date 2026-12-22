@@ -1,0 +1,216 @@
+# BUGS_AND_SECURITY — Registro de bugs, vulnerabilidades e problemas
+
+> **Sistema permanente de registro de problemas do Sulco.**
+> Todo problema identificado por qualquer agente da equipe (QA, Security, Auth, Backend/DB, Frontend, Code
+> Reviewer) deve ser registrado aqui **imediatamente**, no formato abaixo.
+>
+> **REGRA:** nunca apague um problema do histórico. Ao resolver, mude o estado para `CORRIGIDO` (ou
+> `NÃO REPRODUZIDO` quando aplicável) e preencha "Solução aplicada" e "Testes realizados".
+
+## Convenções
+
+- **Prefixos de ID:** `FUN-###` (bugs funcionais) · `SEC-###` (vulnerabilidades de segurança) · `UI-###`
+  (interface) · `PERF-###` (desempenho) · `DB-###` (banco de dados).
+- **Estados:** `PENDENTE` · `EM INVESTIGAÇÃO` · `EM CORREÇÃO` · `CORRIGIDO` · `AGUARDANDO TESTE` ·
+  `REABERTO` · `NÃO REPRODUZIDO`.
+- **Prioridade:** P0 (bloqueador) · P1 (alta) · P2 (média) · P3 (baixa).
+- **Gravidade:** CRÍTICA · ALTA · MÉDIA · BAIXA.
+
+## Índice
+
+| ID | Título | Categoria | Prioridade | Gravidade | Estado |
+|----|-------|-----------|------------|-----------|--------|
+| FUN-001 | Erro SQL no catálogo com aspas duplas em `COALESCE` | Bugs funcionais | P1 | ALTA | CORRIGIDO |
+| UI-001 | Overflow horizontal na landing em telas estreitas | Problemas de interface | P3 | BAIXA | CORRIGIDO |
+| SEC-001 | Hash de senha com parâmetros scrypt fracos | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
+| SEC-002 | Enumeração de e-mail/usuário no cadastro | Vulnerabilidades de segurança | P1 | MÉDIA | CORRIGIDO |
+| SEC-003 | Política de senha fraca aceitava senha demo | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
+| SEC-004 | Ausência de rate limiting em login e cadastro | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
+| SEC-005 | Listas privadas vazavam no feed e em resumos | Vulnerabilidades de segurança | P0 | CRÍTICA | CORRIGIDO |
+| SEC-006 | Login demo exposto em produção | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
+| SEC-007 | Cabeçalhos de segurança ausentes no frontend Vercel | Vulnerabilidades de segurança | P2 | MÉDIA | EM CORREÇÃO |
+| SEC-008 | Mutações sem validação de Origin (CSRF) | Vulnerabilidades de segurança | P2 | MÉDIA | CORRIGIDO |
+| SEC-009 | Variável global `currentViewerId` compartilhada entre requisições | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
+| SEC-010 | Frontend exigia senha mínima 8, backend 10 | Vulnerabilidades de segurança | P3 | BAIXA | CORRIGIDO |
+
+---
+
+## Bugs funcionais
+
+### FUN-001 — Erro SQL no catálogo com aspas duplas em `COALESCE`
+
+- **Data de identificação:** 2026-12-21
+- **Categoria:** Bugs funcionais · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `server/helpers.mjs` usava `COALESCE(release_date, "9999-99-99")`. O `node:sqlite` do Node 22+
+  interpreta aspas duplas como identificador de coluna, provocando `no such column: "9999-99-99"` e quebrando
+  todos os endpoints que listam o catálogo.
+- **Localização:** `server/helpers.mjs` (função `getCatalogRows`).
+- **Arquivos afetados:** `server/helpers.mjs`
+- **Como reproduzir:** iniciar o servidor com um banco vazio/sem o hotfix e chamar `GET /api/albums`.
+- **Impacto:** API de catálogo indisponível (500) na primeira execução com o Node 22+.
+- **Solução aplicada:** aspas trocadas por literais com aspas simples (`'9999-99-99'`).
+- **Testes realizados:** smoke test da API (todos os endpoints de catálogo 200) e `npm test` 27/27.
+- **Estado atual:** CORRIGIDO
+
+---
+
+## Vulnerabilidades de segurança
+
+*(registro iniciado em 2026-12-22; verificados os itens abaixo sem problemas)*
+
+**Verificação SEC-R01 — Página "Catálogo e fontes" (`/catalogo-fontes`)**
+Data: 2026-12-22. Análise do endpoint `GET /api/catalog/transparency` (`server/api.mjs:575-635`), do
+`data/catalog-report.json` e de `src/pages/TransparencyPage.tsx`. **Resultado: SEGURO — mantida.** O endpoint
+expõe apenas: estatísticas do catálogo público (cobertura, duplicatas, erros de validação), fontes oficiais com
+URLs públicas de documentação (Deezer/iTunes/MusicBrainz/Spotify), limitações declaradas, metodologia e
+caminhos **relativos** de arquivos já versionados no repositório. Não há e-mails, tokens, senhas, caminhos
+absolutos do servidor, chaves ou qualquer dado pessoal de usuário. Os únicos slugs listados são os dos álbuns
+do catálogo, que são públicos por design.
+
+### SEC-001 — Hash de senha com parâmetros scrypt fracos
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `hashPassword` usava `scrypt` com parâmetros padrão (`N=16384`, `r=8`, `p=1`), abaixo da recomendação OWASP, e o formato não registrava os parâmetros usados.
+- **Localização:** `server/auth.mjs`
+- **Arquivos afetados:** `server/auth.mjs`
+- **Impacto:** maior viabilidade de ataque offline caso o hash fosse exposto.
+- **Solução aplicada:** formato `scrypt2$N$r$p$salt$hash` com `N=2^17`, `r=8`, `p=1`, `keylen=64` e limites defensivos na verificação; hashes legados continuam aceitos e são promovidos no login. Na migração para Supabase Auth (PostgreSQL), a verificação de senha passa a ser responsabilidade do GoTrue (bcrypt) e o scrypt sai do runtime.
+- **Testes realizados:** `npm test` (32/32) e smoke de login com hash legado.
+- **Estado atual:** CORRIGIDO
+
+### SEC-002 — Enumeração de e-mail/usuário no cadastro
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P1 · **Gravidade:** MÉDIA
+- **Descrição:** o cadastro retornava mensagens distintas para nome de usuário duplicado e e-mail duplicado, permitindo descobrir se um e-mail possuía conta. O login também retornava mais rápido para contas inexistentes.
+- **Localização:** `server/api.mjs` (`POST /api/auth/register`, `POST /api/auth/login`)
+- **Impacto:** enumeração de contas cadastradas.
+- **Solução aplicada:** mensagem única de duplicidade (`DUPLICATE_ACCOUNT_MESSAGE`), tratamento de corrida UNIQUE com a mesma resposta e equalização de tempo no login (`timingEqualizer`). Na fase Supabase, a confirmação de e-mail obrigatória e respostas genéricas de recuperação/reenvio mantêm a proteção.
+- **Testes realizados:** `tests/security.test.mjs` (mensagens idênticas para e-mail e usuário duplicados).
+- **Estado atual:** CORRIGIDO
+
+### SEC-003 — Política de senha fraca aceitava senha demo
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** o cadastro aceitava senhas de 8 caracteres, incluindo `sulco1234` (senha da conta demo pública).
+- **Localização:** `server/api.mjs` (schema de cadastro), `src/pages/RegisterPage.tsx`
+- **Impacto:** contas de usuários reais com senhas triviais.
+- **Solução aplicada:** mínimo de 10 caracteres, limite de 72 (compatível com bcrypt do Supabase Auth) e blocklist de senhas comuns incluindo `sulco1234`; validação e dica do frontend alinhadas para 10 caracteres.
+- **Testes realizados:** `tests/security.test.mjs` (senha `sulco1234` rejeitada com 422).
+- **Estado atual:** CORRIGIDO
+
+### SEC-004 — Ausência de rate limiting em login e cadastro
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** não havia limite de tentativas de login nem de criação de contas.
+- **Localização:** `server/api.mjs`
+- **Impacto:** força bruta de senhas e criação abusiva de contas.
+- **Solução aplicada:** limite em memória por IP+login (10 falhas/10 min) e por IP no cadastro (5/hora). Limitação conhecida: em ambiente serverless com múltiplas instâncias o limite é por réplica; substituído na fase Supabase por contador atômico no PostgreSQL (`private.rate_limits`) mais os limites nativos do Supabase Auth.
+- **Testes realizados:** revisão de código e smoke manual; teste automatizado do bloqueio será adicionado na fase Supabase.
+- **Estado atual:** CORRIGIDO
+
+### SEC-005 — Listas privadas vazavam no feed e em resumos
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P0 · **Gravidade:** CRÍTICA
+- **Descrição:** `getFeedItems` serializava o resumo de qualquer lista referenciada em `activities`, inclusive listas privadas de outros usuários; `getListSummary` não verificava a visibilidade ao ser chamado internamente, permitindo que nome, descrição, capas e contagem de álbuns de uma lista privada aparecessem no feed global/de seguidores.
+- **Localização:** `server/helpers.mjs` (`getFeedItems`, `getListSummary`)
+- **Impacto:** vazamento de dados marcados como privados.
+- **Solução aplicada:** (1) `getFeedItems` descarta atividades cujo `list_id` aponte para lista inexistente ou privada de outro usuário; (2) `getListSummary` retorna `null` para lista privada quando o visualizador não é o dono; (3) na migração Supabase, política de RLS em `lists` e `activities` repete a regra no banco (defesa em profundidade).
+- **Testes realizados:** `tests/security.test.mjs` (feed de terceiro omite a lista privada, feed do dono exibe; `GET /api/lists/:id` privada retorna 404 para terceiro; `getListSummary` nulo para não dono) e `npm test` 32/32.
+- **Estado atual:** CORRIGIDO
+
+### SEC-006 — Login demo exposto em produção
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `POST /api/auth/demo` abria sessão como `marina` em qualquer ambiente, e o frontend exibia botão e credenciais da demo em produção.
+- **Localização:** `server/api.mjs`, `src/pages/LoginPage.tsx`
+- **Impacto:** qualquer visitante podia assumir a conta demo em produção; com RLS, a demo continuaria compartilhando uma única conta pública.
+- **Solução aplicada:** flag `SULCO_DISABLE_DEMO=true` bloqueia o endpoint com 404; o frontend passará a ocultar o bloco demo quando a API informar `demoEnabled: false`; produção usa Supabase sem seed demo.
+- **Testes realizados:** `tests/security.test.mjs` (com flag ativa, `POST /api/auth/demo` retorna 404).
+- **Estado atual:** CORRIGIDO (configurar `SULCO_DISABLE_DEMO=true` na Vercel antes do go-live)
+
+### SEC-007 — Cabeçalhos de segurança ausentes no frontend Vercel
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P2 · **Gravidade:** MÉDIA
+- **Descrição:** a produção na Vercel (`/` estático) respondia apenas com HSTS parcial e cache; sem CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` ou `Permissions-Policy`.
+- **Localização:** `vercel.json`, `server/app.mjs`
+- **Impacto:** ausência de defesa em profundidade contra XSS, clickjacking e sniffing no frontend.
+- **Solução aplicada:** cabeçalhos adicionados ao Express (`server/app.mjs`); falta publicar os mesmos headers para estáticos em `vercel.json` (CSP com CDN Deezer e Storage Supabase).
+- **Testes realizados:** `tests/security.test.mjs` valida headers na API; validação em produção após deploy.
+- **Estado atual:** EM CORREÇÃO
+
+### SEC-008 — Mutações sem validação de Origin (CSRF)
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P2 · **Gravidade:** MÉDIA
+- **Descrição:** cookie `SameSite=Lax` era a única proteção contra CSRF em `POST/PATCH/DELETE`.
+- **Localização:** `server/app.mjs`
+- **Impacto:** navegadores antigos ou cenários de mesma origem podem forjar mutações.
+- **Solução aplicada:** `sameOriginGuard` em `/api` rejeita mutações com `Origin` diferente do host (ou fora de `SULCO_ALLOWED_ORIGINS`) com 403.
+- **Testes realizados:** `tests/security.test.mjs` (Origin `https://evil.example` em login retorna 403).
+- **Estado atual:** CORRIGIDO
+
+### SEC-009 — Variável global `currentViewerId` compartilhada entre requisições
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `relationCards` lia `currentViewerId`, variável de módulo definida por requisição em `GET /users/:username`. Em concorrência (duas requisições simultâneas de usuários diferentes), um usuário podia receber `isFollowing` calculado com o visualizador de outra requisição.
+- **Localização:** `server/api.mjs` (`relationCards`)
+- **Impacto:** vazamento de estado de relacionamento entre sessões concorrentes.
+- **Solução aplicada:** `viewerId` passado explicitamente como parâmetro; variável global removida. Na versão PostgreSQL, o visualizador vem de `auth.uid()` via RLS/claims por transação.
+- **Testes realizados:** `npm test` 32/32; revisão de código.
+- **Estado atual:** CORRIGIDO
+
+### SEC-010 — Frontend exigia senha mínima 8, backend 10
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P3 · **Gravidade:** BAIXA
+- **Descrição:** `RegisterPage` validava e anunciava mínimo de 8 caracteres enquanto o backend já exigia 10.
+- **Localização:** `src/pages/RegisterPage.tsx`
+- **Impacto:** mensagem de erro divergente e UX confusa.
+- **Solução aplicada:** validação e dica atualizadas para 10 caracteres.
+- **Testes realizados:** `npm run build` e revisão de código.
+- **Estado atual:** CORRIGIDO
+
+---
+
+## Problemas de interface
+
+### UI-001 — Overflow horizontal na landing em telas estreitas
+
+- **Data de identificação:** 2026-12-21
+- **Categoria:** Problemas de interface · **Prioridade:** P3 · **Gravidade:** BAIXA
+- **Descrição:** os anéis decorativos `.hero__rings` (503 px, absolutos) ultrapassavam a viewport em ~442 px,
+  ampliando o `scrollWidth` do documento (~26 px de overflow horizontal).
+- **Localização:** `src/styles/pages.css` (`.hero__rings`) / `src/styles/base.css`.
+- **Arquivos afetados:** `src/styles/base.css`
+- **Como reproduzir:** largura de janela ≈442 px na home; `document.documentElement.scrollWidth` > viewport.
+- **Impacto:** rolagem horizontal espúria no mobile.
+- **Solução aplicada:** `overflow-x: clip` em `html`.
+- **Testes realizados:** verificação de `scrollWidth` em 6 rotas no viewport estreito (todas iguais à viewport).
+- **Estado atual:** CORRIGIDO
+
+---
+
+## Problemas de desempenho
+
+*(nenhum registrado até 2026-12-22; auditoria em andamento)*
+
+---
+
+## Problemas de banco de dados
+
+*(nenhum registrado até 2026-12-22; auditoria em andamento)*
+
+---
+
+## Observações (não são bugs)
+
+- **OBS-001 (2026-12-21):** console 404 em `/api/lists/13` após excluir uma lista — React Query refaz a consulta
+  do recurso apagado antes do redirecionamento. Comportamento esperado de rede; sem ação.
