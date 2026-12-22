@@ -172,7 +172,7 @@ export function ListDetailPage() {
 
           {list.owner && (
             <Link to={`/u/${list.owner.username}`} className="list-hero__owner">
-              <Avatar name={list.owner.displayName} color={list.owner.avatarColor} size="md" />
+              <Avatar name={list.owner.displayName} color={list.owner.avatarColor} src={list.owner.avatarUrl} size="md" />
               <span>
                 <strong>{list.owner.displayName}</strong>
                 <small>

@@ -1,20 +1,22 @@
 export type AvatarColor = 'coral' | 'lime' | 'lilac' | 'sky' | 'rose' | 'mint' | 'amber' | 'sand';
 
 export interface User {
-  id: number;
+  id: string;
   username: string;
   displayName: string;
   email?: string;
   bio: string;
   avatarColor: AvatarColor;
+  avatarUrl?: string | null;
   createdAt: string;
 }
 
 export interface UserLite {
-  id: number;
+  id: string;
   username: string;
   displayName: string;
   avatarColor: AvatarColor;
+  avatarUrl?: string | null;
 }
 
 export interface ArtistRef {

@@ -16,7 +16,10 @@
     "catalog:validate": "node scripts/validate-catalog.mjs",
     "catalog:import": "node scripts/import-catalog.mjs",
     "catalog:report": "node scripts/import-catalog.mjs --report-only",
+    "catalog:import:supabase": "node scripts/import-catalog-pg.mjs",
+    "catalog:report:supabase": "node scripts/import-catalog-pg.mjs --report-only",
     "catalog:fetch": "node scripts/fetch-catalog.mjs",
+    "seed:social:supabase": "node scripts/seed-supabase.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
@@ -24,15 +27,18 @@
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/dm-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
+    "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
     "express": "^5.3.0",
     "lucide-react": "^1.94.0",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@types/express": "^5.0.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

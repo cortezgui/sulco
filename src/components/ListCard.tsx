@@ -43,7 +43,7 @@ export function ListCard({ list }: { list: ListSummary }) {
         <div className="list-card__meta">
           {list.owner && (
             <Link to={`/u/${list.owner.username}`} className="list-card__owner">
-              <Avatar name={list.owner.displayName} color={list.owner.avatarColor} size="xs" />
+              <Avatar name={list.owner.displayName} color={list.owner.avatarColor} src={list.owner.avatarUrl} size="xs" />
               <span>{list.owner.displayName}</span>
             </Link>
           )}

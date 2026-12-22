@@ -163,7 +163,7 @@ export function Layout() {
           {user ? (
             <div className="sidebar-user">
               <Link to={`/u/${user.username}`} className="sidebar-user__identity">
-                <Avatar name={user.displayName} color={user.avatarColor} size="sm" />
+                <Avatar name={user.displayName} color={user.avatarColor} src={user.avatarUrl} size="sm" />
                 <span>
                   <strong>{user.displayName}</strong>
                   <small>@{user.username}</small>
@@ -197,7 +197,7 @@ export function Layout() {
                   <Sparkles size={15} /> Descobrir discos
                 </Link>
                 <Link to={`/u/${user.username}`} className="topbar__avatar" aria-label={`Perfil de ${user.displayName}`}>
-                  <Avatar name={user.displayName} color={user.avatarColor} size="sm" />
+                  <Avatar name={user.displayName} color={user.avatarColor} src={user.avatarUrl} size="sm" />
                 </Link>
               </>
             ) : (

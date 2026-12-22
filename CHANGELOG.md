@@ -3,6 +3,45 @@
 Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato segue, de modo simplificado,
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2026-12-22] — Migração para Vercel + Supabase (Auth, PostgreSQL, RLS e Storage)
+
+### Adicionado
+
+- **Banco PostgreSQL/Supabase:** migrações idempotentes `supabase/migrations/20261222000100_schema.sql` (schema `private`, `meta`, catálogo, `public.users` uuid ligado a `auth.users`, diário, favoritos, “quero ouvir”, listas, itens, curtidas, follows, atividades, índices, trigger `on_auth_user_created`/`handle_new_user()`, tabela/funções de rate limiting) e `20261222000200_rls_storage.sql` (grants mínimos, RLS e policies em todas as tabelas públicas, RLS/policies/bucket público `avatars` com limite 2 MB e MIME JPEG/PNG/WebP restritos à pasta do usuário).
+- **Backend BFF:** `server/db.mjs` reescrito com `pg` (parsers, pool via pooler Supavisor 6543, `withAnon`/`withUser`/`withAdmin`, `SET LOCAL ROLE` + claims JWT por transação para RLS real, `hitRateLimit`/`clearRateLimit` no PostgreSQL); `server/supabase.mjs` (Auth/Storage: signup, login, verifyOtp, refresh, getClaims com cache, logout local/others/global, senha, recuperação/reenvio, upload/remoção de avatar); `server/auth.mjs` (cookie BFF `sulco_auth` HttpOnly/Secure/SameSite=Lax com refresh no servidor, recovery flag, self-heal de perfil, demo desligável); `server/storage.mjs` (validação de avatar por magic bytes/tamanho/MIME); `server/env.mjs`, `server/constants.mjs`, `server/legacy-password.mjs`, `server/sqlite-db.mjs`.
+- **Rotas de conta:** cadastro com confirmação de e-mail, login por usuário/e-mail, confirmação via `GET /api/auth/confirm` (token_hash), recuperação (`forgot-password`/`reset-password`), reenvio de confirmação, alteração de senha, encerrar outras sessões (`DELETE /me/sessions`), sair de todas as sessões (`POST /auth/logout-all`), upload/remoção de avatar (`POST`/`DELETE /me/avatar`).
+- **Frontend:** páginas `ConfirmEmailPage`, `ForgotPasswordPage`, `ResetPasswordPage` e rotas; `Avatar` com suporte a imagem do Storage; `ProfilePage` com upload/remoção de avatar e modal “Conta e segurança”; `RegisterPage` com fluxo de confirmação/reenvio; `LoginPage`/`LandingPage` leem `demoEnabled`; `AuthContext` expõe `demoEnabled` e `recovery`.
+- **Scripts:** `scripts/import-catalog-pg.mjs` (importador idempotente do catálogo no PostgreSQL, reaproveitando validação/merge do pipeline legado; `--report-only`, `--override-manual`); `scripts/seed-supabase.mjs` (12 personas sintéticas via Admin API + dados sociais no PostgreSQL; `--force`, `--allow-production`; senhas aleatórias quando demo desligada); scripts npm `catalog:import:supabase`, `catalog:report:supabase`, `seed:social:supabase`.
+- **Testes (50 no total):** harness `tests/pglite-server.mjs` (PGlite WASM + provedor falso), `tests/rls.test.mjs` (8 testes de RLS/trigger/Storage/rate limit), `tests/security.test.mjs` reescrito (8 testes de API/BFF/CSRF/CSP/avatar/recuperação), `tests/import-pg.test.mjs` (4 testes de importação PostgreSQL, incluindo catálogo real de 40 álbuns e idempotência), `tests/seed-pg.test.mjs` (3 testes do seed Supabase).
+- **Configs e documentação:** `.env.example` com todas as variáveis (sem valores reais), `vercel.json` com CSP/headers de segurança, cache imutável de assets, rewrites e `includeFiles`; `DEPLOYMENT.md` (arquitetura Vercel+Supabase, Auth/Storage/SQL/RLS, templates de e-mail, variáveis por ambiente, deploy, limites Free, backup/recuperação, upgrade pago, troubleshooting).
+
+### Alterado
+
+- **Runtime da API migrado de SQLite para PostgreSQL + Supabase Auth/Storage:** `server/api.mjs`, `server/helpers.mjs`, `server/app.mjs`, `server/index.mjs` e `api/index.mjs` são assíncronos, usam o pool `pg`/Supabase e não abrem SQLite, não rodam seed nem reconstroem banco em cold start. SQLite (`node:sqlite`) permanece apenas em scripts/testes legados de catálogo/seed.
+- **Segurança HTTP:** headers de segurança nos estáticos da Vercel (`vercel.json`) e no Express; CSP com `img-src` para `cdn-images.dzcdn.net` e `https://*.supabase.co`, `connect-src 'self'`; cookie de sessão `sulco_auth` em BFF (sem SDK Supabase no browser nem tokens em `localStorage`); `sameOriginGuard` mantido para mutações; `trust proxy` na Vercel para IP real no rate limiting.
+- **Rate limiting:** substituído o contador em memória por contador atômico no PostgreSQL (`private.rate_limits`/`private.hit_rate_limit`), compartilhado entre instâncias serverless.
+- **Demo:** desligada automaticamente em produção (`NODE_ENV=production`/`VERCEL_ENV=production`) e por `SULCO_DISABLE_DEMO=true`; `/api/auth/me` informa `demoEnabled` e `recovery`; seed social em produção exige `--allow-production` e não cria contas com senha conhecida quando a demo está desligada.
+- **Listas privadas:** feed, resumos, itens e atividades de listas privadas restritos ao dono também no banco via RLS; atividades de lista privada não são criadas e são removidas ao privatizar a lista; seed só cria atividade para listas públicas.
+- **Seeds/scripts legados:** `scripts/seed-social.mjs` exporta dados/helpers reaproveitados pelo seed Supabase; username `lu` alterado para `lua` (mínimo de 3 caracteres); `scripts/catalog-lib.mjs` ganhou `stableStringify` para comparação estável de JSONB; `tests/import.test.mjs` atualizado para os módulos legados.
+- **Perfil:** username deixou de ser editável diretamente; alterações de perfil usam apenas `display_name`, `bio`, `avatar_color`, `avatar_path` (grants de coluna + RLS).
+
+### Corrigido
+
+- `scripts/import-catalog-pg.mjs`: placeholders do `INSERT` em `public.albums` (`$2..$34`) e comparação de JSONB sensível à ordem das chaves (falso “updated” em reexecuções).
+- `tests/security.test.mjs` e `server/api.mjs`: erros de autenticação/permissão e fluxos de recuperação ajustados ao provedor Supabase.
+- `ResetPasswordPage`: sessão logada comum não vê mais o formulário de redefinição (backend já bloqueava com 403); `/api/auth/me` informa `recovery` para a UI.
+- `vercel.json`: `includeFiles` inclui explicitamente `data/albums.json`, `data/catalog-report.json` e `database/schema.sql`.
+- Correções de segurança da Fase 1 (commit `de021d8` local): backup SQLite, SEC-005 em SQLite, senha mínima 10 com blocklist, `.gitignore` e registro em `BUGS_AND_SECURITY.md`.
+
+### Observações e limitações desta entrega
+
+- **Não publicado:** commit local apenas; sem push ao GitHub e sem deploy na Vercel. A produção atual ainda roda a versão anterior em SQLite efêmero.
+- **Sem credenciais Supabase no ambiente:** migrations, RLS, Auth/Storage e seed foram validados com PGlite/provedor falso; falta aplicar no projeto Supabase real, configurar SMTP/templates e validar com contas reais seguindo `DEPLOYMENT.md`.
+- **SMTP próprio é obrigatório em produção** (o SMTP embutido do Supabase tem limite baixo).
+- `seed:social:supabase -- --force` trunca todos os perfis/dados sociais (incluindo usuários reais); usar somente sem usuários reais.
+- Planos gratuitos têm limites (Vercel Hobby não comercial; Supabase Free com pausa por inatividade e sem backup automático/PITR); caminhos de upgrade, backup e recuperação em `DEPLOYMENT.md`.
+- Nenhum segredo foi lido ou impresso nesta fase; `.env.local` contém apenas `VERCEL_OIDC_TOKEN` até o usuário configurar as chaves.
+
 ## [2026-12-21] — Deploy na Vercel (plano gratuito / Hobby)
 
 ### Adicionado

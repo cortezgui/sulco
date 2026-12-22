@@ -4,10 +4,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
   CalendarDays,
+  Camera,
   Heart,
   ListMusic,
   MessageSquareText,
   Pencil,
+  ShieldCheck,
+  Trash2,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -16,7 +19,7 @@ import {
 } from 'lucide-react';
 import { api, errorMessage } from '../lib/api';
 import type { AvatarColor, Entry, ProfileResponse, User } from '../lib/types';
-import { useAuth } from '../context/AuthContext';
+import { useAuth, type AuthMe } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { AlbumCard } from '../components/AlbumCard';
 import { Avatar } from '../components/Avatar';
@@ -53,6 +56,7 @@ export function ProfilePage() {
 
   const [tab, setTab] = useState<ProfileTab>('visao');
   const [editing, setEditing] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
 
   useEffect(() => {
     setTab('visao');
@@ -124,7 +128,7 @@ export function ProfilePage() {
         </div>
         <div className="profile-hero__body">
           <div className="profile-hero__avatar">
-            <Avatar name={profile.displayName} color={profile.avatarColor} size="xl" />
+            <Avatar name={profile.displayName} color={profile.avatarColor} src={profile.avatarUrl} size="xl" />
           </div>
           <div className="profile-hero__info">
             <div className="profile-hero__names">
@@ -141,6 +145,9 @@ export function ProfilePage() {
                   <>
                     <button type="button" className="ghost-btn" onClick={() => setEditing(true)}>
                       <Pencil size={15} /> Editar perfil
+                    </button>
+                    <button type="button" className="ghost-btn" onClick={() => setSecurityOpen(true)}>
+                      <ShieldCheck size={15} /> Conta e segurança
                     </button>
                     <Link to="/estatisticas" className="ghost-btn">
                       <BarChart3 size={15} /> Estatísticas completas
@@ -428,9 +435,29 @@ export function ProfilePage() {
         </div>
       )}
 
-      {editing && <EditProfileModal current={user ?? { id: profile.id, username: profile.username, displayName: profile.displayName, bio: profile.bio, avatarColor: profile.avatarColor, createdAt: profile.createdAt }} onClose={() => setEditing(false)} />}
+      {editing && (
+        <EditProfileModal
+          current={
+            user ?? {
+              id: profile.id,
+              username: profile.username,
+              displayName: profile.displayName,
+              bio: profile.bio,
+              avatarColor: profile.avatarColor,
+              avatarUrl: profile.avatarUrl,
+              createdAt: profile.createdAt,
+            }
+          }
+          onClose={() => setEditing(false)}
+        />
+      )}
+      {securityOpen && <SecurityModal onClose={() => setSecurityOpen(false)} />}
     </div>
   );
+}
+
+function applyMeUser(queryClient: ReturnType<typeof useQueryClient>, nextUser: User) {
+  queryClient.setQueryData<AuthMe>(['me'], (old) => ({ user: nextUser, demoEnabled: old?.demoEnabled ?? false, recovery: old?.recovery ?? false }));
 }
 
 function EditProfileModal({ current, onClose }: { current: User; onClose: () => void }) {
@@ -439,6 +466,7 @@ function EditProfileModal({ current, onClose }: { current: User; onClose: () => 
   const [displayName, setDisplayName] = useState(current.displayName);
   const [bio, setBio] = useState(current.bio ?? '');
   const [avatarColor, setAvatarColor] = useState<AvatarColor>(current.avatarColor);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(current.avatarUrl ?? null);
   const [error, setError] = useState('');
 
   const save = useMutation({
@@ -448,13 +476,53 @@ function EditProfileModal({ current, onClose }: { current: User; onClose: () => 
         body: { displayName: displayName.trim(), bio: bio.trim(), avatarColor },
       }),
     onSuccess: async (data) => {
-      queryClient.setQueryData(['me'], { user: data.user });
+      applyMeUser(queryClient, data.user);
       toast('Perfil atualizado.');
       await queryClient.invalidateQueries();
       onClose();
     },
     onError: (err) => setError(errorMessage(err)),
   });
+
+  const uploadAvatar = useMutation({
+    mutationFn: (file: File) => api<{ user: User }>('/me/avatar', { method: 'POST', body: file }),
+    onSuccess: async (data) => {
+      applyMeUser(queryClient, data.user);
+      setAvatarUrl(data.user.avatarUrl ?? null);
+      setError('');
+      toast('Foto de perfil atualizada.');
+      await queryClient.invalidateQueries();
+    },
+    onError: (err) => setError(errorMessage(err)),
+  });
+
+  const removeAvatar = useMutation({
+    mutationFn: () => api<{ user: User }>('/me/avatar', { method: 'DELETE' }),
+    onSuccess: async (data) => {
+      applyMeUser(queryClient, data.user);
+      setAvatarUrl(null);
+      setError('');
+      toast('Foto de perfil removida.', 'info');
+      await queryClient.invalidateQueries();
+    },
+    onError: (err) => setError(errorMessage(err)),
+  });
+
+  const avatarBusy = uploadAvatar.isPending || removeAvatar.isPending;
+
+  function handleAvatarFile(file: File | undefined) {
+    setError('');
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Formato não permitido. Use JPEG, PNG ou WebP.');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('A imagem pode ter no máximo 2 MB.');
+      return;
+    }
+    uploadAvatar.mutate(file);
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -467,6 +535,30 @@ function EditProfileModal({ current, onClose }: { current: User; onClose: () => 
   return (
     <Modal title="Editar perfil" subtitle="Essas informações aparecem para outras pessoas na comunidade." onClose={onClose} size="sm">
       <form className="stack-form" onSubmit={submit}>
+        <div className="avatar-upload">
+          <Avatar name={displayName || '?'} color={avatarColor} src={avatarUrl} size="xl" />
+          <div>
+            <label className={`ghost-btn${avatarBusy ? ' is-disabled' : ''}`}>
+              <Camera size={15} /> {avatarBusy ? 'Enviando…' : 'Enviar foto'}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                disabled={avatarBusy || save.isPending}
+                onChange={(event) => {
+                  handleAvatarFile(event.target.files?.[0]);
+                  event.target.value = '';
+                }}
+              />
+            </label>
+            {avatarUrl && (
+              <button type="button" className="ghost-btn" onClick={() => removeAvatar.mutate()} disabled={avatarBusy || save.isPending}>
+                <Trash2 size={15} /> Remover foto
+              </button>
+            )}
+            <p className="panel__footnote">JPEG, PNG ou WebP, até 2 MB. A foto é guardada no Supabase Storage e aparece no lugar da inicial.</p>
+          </div>
+        </div>
         <label className="field">
           <span className="field__label">
             <span>Nome de exibição</span>
@@ -518,11 +610,140 @@ function EditProfileModal({ current, onClose }: { current: User; onClose: () => 
           <button type="button" className="ghost-btn" onClick={onClose} disabled={save.isPending}>
             Cancelar
           </button>
-          <button type="submit" className="btn btn--primary" disabled={save.isPending}>
+          <button type="submit" className="btn btn--primary" disabled={save.isPending || avatarBusy}>
             {save.isPending ? 'Salvando…' : 'Salvar perfil'}
           </button>
         </div>
       </form>
+    </Modal>
+  );
+}
+
+function SecurityModal({ onClose }: { onClose: () => void }) {
+  const { logoutAll } = useAuth();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const navigate = useNavigate();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [error, setError] = useState('');
+
+  const changePassword = useMutation({
+    mutationFn: () =>
+      api<{ ok: boolean }>('/auth/change-password', {
+        method: 'POST',
+        body: { currentPassword, newPassword },
+      }),
+    onSuccess: async () => {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirm('');
+      setError('');
+      toast('Senha alterada. Outras sessões foram encerradas.');
+      await queryClient.invalidateQueries();
+    },
+    onError: (err) => setError(errorMessage(err)),
+  });
+
+  const endOtherSessions = useMutation({
+    mutationFn: () => api<{ ok: boolean }>('/me/sessions', { method: 'DELETE' }),
+    onSuccess: () => toast('Todas as outras sessões foram encerradas.', 'info'),
+    onError: (err) => toast(errorMessage(err), 'error'),
+  });
+
+  const signOutEverywhere = useMutation({
+    mutationFn: () => logoutAll(),
+    onSuccess: () => {
+      toast('Você saiu de todas as sessões.', 'info');
+      onClose();
+      navigate('/');
+    },
+    onError: (err) => toast(errorMessage(err), 'error'),
+  });
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (!currentPassword) return setError('Informe sua senha atual.');
+    if (newPassword.length < 10) return setError('A nova senha precisa ter ao menos 10 caracteres.');
+    if (newPassword === currentPassword) return setError('A nova senha precisa ser diferente da atual.');
+    if (newPassword !== confirm) return setError('As duas senhas novas não são iguais.');
+    changePassword.mutate();
+  }
+
+  const anyPending = changePassword.isPending || endOtherSessions.isPending || signOutEverywhere.isPending;
+
+  return (
+    <Modal title="Conta e segurança" subtitle="Altere sua senha e controle onde a sua conta está conectada." onClose={onClose} size="sm">
+      <form className="stack-form" onSubmit={submit} noValidate>
+        <label className="field">
+          <span className="field__label">Senha atual</span>
+          <input
+            className="input"
+            type="password"
+            value={currentPassword}
+            onChange={(event) => setCurrentPassword(event.target.value)}
+            autoComplete="current-password"
+            disabled={anyPending}
+          />
+        </label>
+        <div className="form-grid-2">
+          <label className="field">
+            <span className="field__label">
+              <span>Nova senha</span>
+              <span className="field__hint">mín. 10 caracteres</span>
+            </span>
+            <input
+              className="input"
+              type="password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              autoComplete="new-password"
+              disabled={anyPending}
+            />
+          </label>
+          <label className="field">
+            <span className="field__label">Repita a nova senha</span>
+            <input
+              className="input"
+              type="password"
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+              autoComplete="new-password"
+              disabled={anyPending}
+            />
+          </label>
+        </div>
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="form-actions">
+          <button type="button" className="ghost-btn" onClick={onClose} disabled={anyPending}>
+            Fechar
+          </button>
+          <button type="submit" className="btn btn--primary" disabled={anyPending}>
+            {changePassword.isPending ? 'Alterando…' : 'Alterar senha'}
+          </button>
+        </div>
+      </form>
+
+      <div className="panel" style={{ marginTop: 18 }}>
+        <p className="mono-label">SESSÕES</p>
+        <p className="panel__footnote">
+          Se você entrou em outro aparelho ou navegador, pode encerrar essas sessões sem sair da atual. Ao alterar a senha, as outras sessões já são encerradas automaticamente.
+        </p>
+        <div className="form-actions" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+          <button type="button" className="ghost-btn" onClick={() => endOtherSessions.mutate()} disabled={anyPending}>
+            {endOtherSessions.isPending ? 'Encerrando…' : 'Encerrar outras sessões'}
+          </button>
+          <button type="button" className="ghost-btn" onClick={() => signOutEverywhere.mutate()} disabled={anyPending}>
+            {signOutEverywhere.isPending ? 'Saindo…' : 'Sair de todas as sessões'}
+          </button>
+        </div>
+      </div>
     </Modal>
   );
 }

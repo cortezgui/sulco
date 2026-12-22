@@ -295,10 +295,22 @@ function isBlank(value) {
   return value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0);
 }
 
+function stableStringify(value) {
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
 function sameValue(a, b) {
   if (a === b) return true;
   try {
-    return JSON.stringify(a) === JSON.stringify(b);
+    // Ordem de chaves em JSONB/objetos não deve contar como alteração.
+    return stableStringify(a) === stableStringify(b);
   } catch {
     return false;
   }

@@ -14,7 +14,7 @@ import { Stars } from '../components/Stars';
 import { formatNumber, formatRating, plural } from '../lib/format';
 
 export function LandingPage() {
-  const { user, demo } = useAuth();
+  const { user, demo, demoEnabled } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -73,9 +73,11 @@ export function LandingPage() {
                 <Link to="/criar-conta" className="btn btn--primary btn--lg">
                   Começar meu diário <ArrowRight size={17} />
                 </Link>
-                <button type="button" className="ghost-btn btn--lg" onClick={() => demoMutation.mutate()} disabled={demoMutation.isPending}>
-                  <PlayCircle size={18} /> {demoMutation.isPending ? 'Abrindo…' : 'Entrar como demonstração'}
-                </button>
+                {demoEnabled && (
+                  <button type="button" className="ghost-btn btn--lg" onClick={() => demoMutation.mutate()} disabled={demoMutation.isPending}>
+                    <PlayCircle size={18} /> {demoMutation.isPending ? 'Abrindo…' : 'Entrar como demonstração'}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -368,9 +370,11 @@ export function LandingPage() {
               <Link to="/criar-conta" className="btn btn--primary btn--lg">
                 Criar minha conta <ArrowRight size={17} />
               </Link>
-              <button type="button" className="ghost-btn btn--lg" onClick={() => demoMutation.mutate()} disabled={demoMutation.isPending}>
-                <PlayCircle size={18} /> Entrar como demonstração
-              </button>
+              {demoEnabled && (
+                <button type="button" className="ghost-btn btn--lg" onClick={() => demoMutation.mutate()} disabled={demoMutation.isPending}>
+                  <PlayCircle size={18} /> Entrar como demonstração
+                </button>
+              )}
             </>
           )}
         </div>

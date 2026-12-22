@@ -5,13 +5,72 @@
 
 ## Estado atual
 
-- **Data do registro:** 2026-12-21
+- **Data do registro:** 2026-12-22
 - **Produto:** Sulco — plataforma web full-stack de catalogação e avaliação de álbuns (“Sua vida em discos.”), em pt-BR.
-- **Status:** completo e funcional. Frontend (17 páginas), API Express, SQLite, pipeline de catálogo,
-  testes (27/27), documentação e relatório do catálogo.
-- **Verificação:** `npx tsc --noEmit` ok · `npm run build` ok · `npm test` 27/27 · `npm run catalog:validate` 0 erros/0 duplicatas ·
-  `npm run catalog:report` ok · `npm run db:reset` ok · `npm start` em `http://localhost:8787` · fluxos principais testados no browser (mobile 442 px e desktop 1440 px).
-- **Repositório:** o diretório **não é um repositório git** (nenhum commit). `.gitignore` já existe para quando for inicializado.
+- **Status:** Fases 1 e 2 concluídas no código. Frontend (20 páginas), API Express (BFF), PostgreSQL/Supabase
+  (schema + RLS + Storage + Auth), pipeline de catálogo, 50 testes automatizados e documentação de deploy.
+  **Ainda não há projeto Supabase provisionado com credenciais** — migrations foram validadas com PGlite (WASM) e
+  os fluxos de Auth/Storage com provedor falso; falta aplicar no Supabase real e publicar.
+- **Verificação local (2026-12-22):** `npx tsc --noEmit` ok · `npm run build` ok · `npm test` **50/50**
+  (`rls` 8, `security` 8, `import` 10, `import-pg` 4, `seed-pg` 3, `catalog` demais) ·
+  `npm run catalog:validate` 0 erros/0 duplicatas · `node scripts/import-catalog-pg.mjs --report-only` ok.
+  Os scripts `catalog:import:supabase` e `seed:social:supabase` sem credenciais falham com mensagem clara de
+  `ConfigError`.
+- **Repositório:** git em `main`. Commit `de021d8` (Fase 1: backup SQLite, correções de segurança e registro em
+  `BUGS_AND_SECURITY.md`) e commit da Fase 2 (migração Vercel + Supabase), ambos locais — **sem push e sem deploy**
+  até autorização do usuário. A produção na Vercel ainda está na versão SQLite anterior (`3060673`).
+- **Segredos:** `.env.local` só contém `VERCEL_OIDC_TOKEN` até o usuário configurar as chaves do Supabase.
+  Nenhum valor de segredo foi lido ou impresso. Havia um arquivo não rastreado `senha supabase.txt` na raiz
+  (ignorado via `.git/info/exclude` e padrão `senha*.txt` no `.gitignore`); deve ser movido para o gerenciador de
+  senhas/`.env.local` e apagado.
+
+## Arquitetura de produção (Vercel Hobby + Supabase Free)
+
+```
+Browser → Vercel CDN (dist/ estático) + função serverless api/index.mjs (/api/*)
+             │  Express 5 BFF: cookie HttpOnly sulco_auth, CSRF/Origin, CSP/headers, zod, rate limit
+             ├─ Supabase Auth (GoTrue) — cadastro/login/confirmação/recuperação/refresh/logout
+             ├─ PostgreSQL Supabase — pg Pool (pooler transacional 6543, max 3)
+             │    withAnon/withUser: transação + SET LOCAL ROLE anon|authenticated + request.jwt.claims → RLS
+             └─ Supabase Storage — bucket público `avatars` (2 MB, JPEG/PNG/WebP, pasta do usuário)
+```
+
+- **Sem SDK Supabase no browser** e sem tokens em `localStorage`; o frontend chama apenas `/api/*` same-origin.
+- **Cookie de sessão:** `sulco_auth` (`HttpOnly; Secure; SameSite=Lax`, 30 dias), valor base64url JSON
+  `{ at, rt, exp }` (+ `rc: 1` em sessão de recuperação). Refresh no servidor via
+  `POST /auth/v1/token?grant_type=refresh_token`; `attachUser()` valida claims (`getClaims`, cache por hash até
+  60 s), renova se preciso e carrega/cria o perfil público.
+- **Banco:** `pg` + parsers (`int8`→Number, `numeric`→Number, `date`→`YYYY-MM-DD`, `timestamptz`→ISO).
+  Conexão admin/owner (`withAdmin`) restrita a lookup de login, rate limiting, self-heal de perfil e scripts.
+- **Auth:** Supabase Auth com confirmação de e-mail obrigatória; templates de e-mail apontam para
+  `GET /api/auth/confirm?token_hash=...&type=email|recovery&next=...` (verifyOtp no servidor + cookie; `next`
+  validado como caminho interno). Recuperação usa `next=/redefinir-senha`; troca de senha exige senha atual;
+  “sair de todas as sessões” (`signOut global`) e “encerrar outras sessões” (`signOut others`).
+- **Perfil:** `public.users` (`id uuid` = `auth.users.id`, sem e-mail/senha) criado por trigger
+  `public.handle_new_user()` a partir de `raw_user_meta_data` (`username`, `display_name`, `avatar_color`);
+  username único case-insensitive (`^[a-z0-9_]{3,20}$`).
+- **RLS:** habilitada em todas as tabelas públicas e em `storage.objects`; `anon`/`authenticated` só têm grants
+  mínimos. Listas privadas, itens e atividades de listas privadas ficam restritos ao dono no banco e também no
+  filtro da aplicação. `public.meta` e schema `private` não são acessíveis por `anon`/`authenticated`.
+- **Storage:** somente avatares; upload binário via `express.raw` (limite 2 MB, corpo binário sem base64), validação
+  de MIME declarado + magic bytes, path `${auth.uid()}/avatar-<timestamp>-<random>.<ext>`, remoção do avatar
+  anterior. Capas de álbum continuam na CDN Deezer (não duplicadas no Storage).
+- **Rate limiting:** atômico no PostgreSQL (`private.rate_limits` + `private.hit_rate_limit`) compartilhado entre
+  instâncias serverless; login 10/10 min por IP+login, cadastro 5/h por IP, recuperação/reenvio 5/h por IP e
+  3/15 min por e-mail, troca de senha 10/h por usuário. Limpeza via `private.cleanup_rate_limits()` (pg_cron
+  opcional documentado).
+- **Demo:** desligada automaticamente em produção (`NODE_ENV=production` ou `VERCEL_ENV=production`) e por
+  `SULCO_DISABLE_DEMO=true`; `/api/auth/me` informa `demoEnabled` e `recovery`; seed social em produção exige
+  `--allow-production` e gera senhas aleatórias quando a demo está desligada.
+- **Segurança HTTP:** CSP com `img-src` para `cdn-images.dzcdn.net` e `https://*.supabase.co`, `connect-src 'self'`,
+  HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; headers em `vercel.json`
+  (estáticos) e `server/app.mjs` (API); `sameOriginGuard` anti-CSRF; assets imutáveis em `/assets/*`.
+- **Vercel:** `vercel.json` (Vite → `dist/`, rewrites `/api/*` → `/api`, fallback SPA, `includeFiles` de
+  `data/albums.json`, `data/catalog-report.json`, `database/schema.sql`, `maxDuration: 30`), `api/index.mjs`
+  (sem SQLite/seed em cold start), Node `22.x`.
+
+Passo a passo completo de provisionamento, templates de e-mail, variáveis por ambiente, limites dos planos
+gratuitos, backup/recuperação e upgrade para planos pagos: [`DEPLOYMENT.md`](DEPLOYMENT.md).
 
 ## Fontes consultadas (todas em 2026-12-21, UTC)
 
@@ -32,7 +91,7 @@ Não foi feito scraping de Spotify nem tentativa de contornar autenticação, pa
 3. Resolução de cada álbum para `deezer_id`, `itunes_id` (quando inequívoco) e release group do MusicBrainz (`rg_id`).
 4. Coleta e versionamento dos snapshots brutos em `data/raw/*.json` com data de consulta.
 5. Curadoria em `scripts/catalog-curation.mjs` (títulos de exibição, artistas, gêneros + fontes, notas editoriais, escolhas, overrides, conflitos, regra de data por álbum) e montagem por `scripts/build-catalog.mjs` → `data/albums.json`.
-6. Validação (`scripts/validate-catalog.mjs`, `catalog:validate`), relatório (`catalog:report` → `data/catalog-report.json`), importação idempotente (`scripts/import-catalog.mjs`) e seed social sintético (`scripts/seed-social.mjs`).
+6. Validação (`scripts/validate-catalog.mjs`, `catalog:validate`), relatório (`catalog:report` → `data/catalog-report.json`), importação idempotente (`scripts/import-catalog.mjs` no SQLite legado; `scripts/import-catalog-pg.mjs` no PostgreSQL do Supabase) e seed social sintético (`scripts/seed-social.mjs` no SQLite legado; `scripts/seed-supabase.mjs` no Supabase).
 7. Sincronização futura via `scripts/fetch-catalog.mjs` (APIs públicas autorizadas, precedência e proteção de campos manuais).
 
 ## Quantidade de álbuns realmente identificados
@@ -46,25 +105,44 @@ Não foi feito scraping de Spotify nem tentativa de contornar autenticação, pa
 
 Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `data/albums.json`.
 
-## Arquivos gerados / entregáveis
+## Arquivos principais
 
-| Arquivo | Conteúdo |
+| Arquivo / pasta | Conteúdo |
 |---|---|
+| `supabase/migrations/20261222000100_schema.sql` | Schema PostgreSQL completo: `private`, `meta`, catálogo, usuários uuid, diário/favoritos/listas/follows/curtidas/atividades, índices, trigger de perfil, rate limiting. Idempotente. |
+| `supabase/migrations/20261222000200_rls_storage.sql` | Grants mínimos, RLS e policies em todas as tabelas públicas, RLS/policies/bucket `avatars` no Storage. Idempotente. |
+| `server/supabase.mjs` | Provedor Supabase Auth/Storage (`signUp`, `signInWithPassword`, `verifyOtp`, refresh, `getClaims` com cache, logout local/others/global, updatePassword, reset/resend, upload/delete avatar). |
+| `server/auth.mjs` | Cookie BFF `sulco_auth`, `attachUser()` com refresh e self-heal de perfil, `requireAuth`, `isDemoDisabled`, `safeNextPath`, `siteUrl`. |
+| `server/db.mjs` | Pool `pg`, parsers, `withAnon`/`withUser`/`withAdmin`, rate limiting no Postgres, helpers. |
+| `server/storage.mjs` | Bucket/MIME/limite, magic bytes, URL pública de avatar. |
+| `server/api.mjs` | Todas as rotas `/api/*` async/PostgreSQL: auth (cadastro/login/demo/logout/logout-all/me/forgot/resend/confirm/reset-password/change-password/sessions), perfil/avatar, catálogo, diário, listas, feed, comunidade, estatísticas. |
+| `server/helpers.mjs` | Consultas e agregações async; privacidade de listas no feed/`getListSummary`; `avatarUrl`. |
+| `server/app.mjs`, `server/index.mjs`, `api/index.mjs` | App Express com CSP/headers/CSRF/erros, servidor local e entrypoint serverless. |
+| `server/env.mjs`, `server/constants.mjs`, `server/legacy-password.mjs`, `server/sqlite-db.mjs` | Carregador de `.env.local` sem imprimir valores, constantes, utilitários do SQLite legado. |
+| `scripts/import-catalog-pg.mjs` | Importador PostgreSQL do catálogo, idempotente, com validação/merge de `catalog-lib.mjs` (`--report-only`, `--override-manual`). Testado com PGlite (fixtures + 40 álbuns reais). |
+| `scripts/seed-supabase.mjs` | Seed social das 12 personas via Admin API + transação PostgreSQL; `--force`, `--allow-production`; senhas aleatórias quando demo desligada. |
+| `scripts/import-catalog.mjs`, `reset-db.mjs`, `seed-social.mjs` | Pipeline SQLite legado preservado para scripts/testes de catálogo/seed local. |
+| `tests/pglite-server.mjs`, `tests/rls.test.mjs`, `tests/security.test.mjs`, `tests/import-pg.test.mjs`, `tests/seed-pg.test.mjs` | Harness PGlite + provedor falso e testes de RLS, Storage, rate limit, API/BFF, importação PostgreSQL e seed Supabase. |
+| `tests/catalog.test.mjs`, `tests/import.test.mjs`, `tests/fixtures.mjs` | Testes do pipeline de catálogo/importação SQLite legado. |
+| `src/pages/ConfirmEmailPage.tsx`, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | Novas páginas dos fluxos de confirmação e recuperação de e-mail/senha. |
+| `src/components/Avatar.tsx`, `src/context/AuthContext.tsx`, `src/pages/ProfilePage.tsx`, `RegisterPage`, `LoginPage`, `LandingPage` | Avatar com imagem do Storage, `AuthMe` (`demoEnabled`, `recovery`), upload/remoção de avatar, conta e segurança. |
+| `.env.example` | Todas as variáveis (sem valores reais): servidor local, Supabase, SMTP não fica no app (é configurado no painel). |
+| `vercel.json` | Build Vite, headers/CSP, cache de assets, rewrites API/SPA, `includeFiles`, `maxDuration`. |
+| `DEPLOYMENT.md` | Guia de provisionamento Vercel + Supabase, Auth/templates/SMTP, Storage/RLS, variáveis, deploy, limites Free, backup/recuperação e upgrade pago. |
 | `data/albums.json` | Catálogo final pronto para importação (40 álbuns, todos os campos do briefing + `edition_*`, `genre_sources`, `manual_fields`, `data_quality`, IDs/URLs externas). |
 | `data/catalog-report.json` | Relatório legível por máquina: cobertura, ausentes, conflitos, duplicatas, gêneros, décadas, fontes usadas, limitações conhecidas. |
-| `data/raw/deezer-itunes-2026-12-21.json` | Snapshot bruto Deezer + iTunes. |
-| `data/raw/musicbrainz-2026-12-21.json` | Snapshot bruto MusicBrainz (release groups + releases oficiais). |
-| `database/schema.sql`, `database/sulco.db` | Esquema e banco SQLite local (gerado por `npm run db:reset`; não versionado). |
-| `docs/RELATORIO_CATALOGO.md` | Relatório do catálogo (inventário, ausentes, conflitos, regras, sincronização, testes). |
-| `docs/ANALISE_REFERENCIAS.md` | Análise das referências e identidade original. |
-| `README.md`, `PROJECT_CONTEXT.md`, `CHANGELOG.md` | Documentação de uso, contexto e registro datado. |
+| `data/raw/*.json` | Snapshots brutos Deezer/iTunes/MusicBrainz (consulta em 2026-12-21). |
+| `database/schema.sql`, `database/sulco.db` | Esquema e banco SQLite legado (usado só por scripts/testes locais de catálogo/seed; `sulco.db` não versionado). |
+| `docs/RELATORIO_CATALOGO.md`, `docs/ANALISE_REFERENCIAS.md` | Relatório do catálogo e análise das referências/identidade. |
+| `README.md`, `PROJECT_CONTEXT.md`, `BUGS_AND_SECURITY.md`, `CHANGELOG.md`, `DEPLOYMENT.md` | Documentação de uso, contexto, problemas/segurança, registro e deploy. |
 
 ## Decisões tomadas
 
 - **Marca e identidade:** “Sulco” — editorial/vinil moderno, fundo espresso `#12110f`, creme, coral `#ff5a36`, lime `#d7ff3f`; fontes Bricolage Grotesque, Instrument Serif, DM Sans, DM Mono (auto-hospedadas).
-- **Stack:** Vite 7 + React 19 + TS, React Router 7, TanStack Query 5, `lucide-react`, `zod`; Express 5 + `node:sqlite`; sessão em cookie `HttpOnly` (`sulco_session`, `scrypt`); `node:test`.
-- **Banco:** catálogo externo (`albums`, `artists`, `album_artists`, `genres`, `album_genres`, `tracks`) separado de usuários/interações (`users`, `sessions`, `diary_entries`, `favorites`, `want_to_listen`, `lists`, `list_items`, `list_likes`, `follows`, `entry_likes`, `activities`). Nota média = audição avaliada mais recente de cada usuário.
-- **Precedência:** curadoria/revisão manual (`manual_fields`) > MusicBrainz (release canônico) > Deezer/iTunes. Nulos recebidos nunca sobrescrevem confirmados; `mergeAlbum` só altera campo manual com `overrideManual` explícito. Sincronização valida antes de gravar e protege a tracklist de forma atômica (`tracks` + `track_count` + `total_duration_ms`).
+- **Stack atual:** Vite 7 + React 19 + TS, React Router 7, TanStack Query 5, `lucide-react`, `zod`; Express 5 + `pg` + `@supabase/supabase-js` (somente backend); Supabase Auth/PostgreSQL/Storage; `node:test` + PGlite para testes de banco/RLS. `node:sqlite` permanece apenas em scripts/testes legados.
+- **BFF:** frontend same-origin `/api/*`, cookie `HttpOnly; Secure; SameSite=Lax` `sulco_auth`, sem SDK Supabase no browser; tokens/refresh nunca saem do servidor; CSP restritiva.
+- **Banco:** catálogo externo (`albums`, `artists`, `album_artists`, `genres`, `album_genres`, `tracks`) separado de usuários/interações (`users`, `diary_entries`, `favorites`, `want_to_listen`, `lists`, `list_items`, `list_likes`, `follows`, `entry_likes`, `activities`). Nota média = audição avaliada mais recente de cada usuário. RLS real via `SET LOCAL ROLE` + claims por transação.
+- **Precedência:** curadoria/revisão manual (`manual_fields`) > MusicBrainz (release canônico) > Deezer/iTunes. Nulos recebidos nunca sobrescrevem confirmados; `mergeAlbum` só altera campo manual com `overrideManual` explícito. Sincronização valida antes de gravar e protege a tracklist de forma atômica (`tracks` + `track_count` + `total_duration_ms`). Comparação JSONB estável por ordenação de chaves (`sortJsonKeys`/`stableStringify`).
 - **Data original (`release_date`):**
   - RG com `YYYY-MM-DD` corroborado (release oficial na mesma data ou iTunes) → data do RG, `day`.
   - RG completo não corroborado → data corroborada mais antiga (`hounds-of-love`: 1985-09-16, release EMI IT; regra `rg-full-not-corroborated`).
@@ -77,11 +155,19 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 - **Curadoria de conteúdo:** 40 títulos de exibição normalizados (NFC), artistas principais ajustados onde as fontes divergem (`featured_artists` só em Getz/Gilberto: Antônio Carlos Jobim), 51 gêneros com `genre_sources`, 40 notas editoriais originais, 12 `editorial_pick`, `edition_title` só em `abbey-road`.
 - **Faixas:** NFC em tudo; sufixos de remaster removidos na exibição (`Abbey Road`, `Rumours`, `Tropicália`), “Cordao”→“Cordão” em `Construção`, marcadores genuínos mantidos; posições 1..n achatando discos; `duration_ms = round(duration*1000)`; `tracks` em `manual_fields` onde títulos mudaram (4 álbuns).
 - **Campos Spotify:** `null` + `spotify_url_status: "nao_verificado"`; UI mostra “Buscar no Spotify” e explica a limitação.
-- **Dados sociais:** seed sintético documentado (12 usuários, `marina`/`sulco1234` é a demo; 176 audições/57 resenhas, 70 favoritos, 53 “quero ouvir”, 12 listas, 58 follows, 438 curtidas em resenhas, 57 em listas). `seedSocial(db, {force})`; `clearSocialData` preserva o catálogo.
-- **Frontend:** 17 páginas; landing com “Entrar como demonstração”; modais acessíveis; toasts; estados vazios; layout responsivo (barra lateral ≥ 1024 px, navegação inferior em telas menores); `usePageTitle`; fallback visual de capa.
+- **Dados sociais:** 12 personas sintéticas (Marina, Rafa, Bia, Theo, **Lua** — username `lua` para cumprir mínimo de 3 caracteres, Caio, Nina, Pedro, Duda, Malu, Gustavo, Yasmin); 176 audições/57 resenhas, 70 favoritos, 53 “quero ouvir”, 12 listas, 58 follows, 438 curtidas em resenhas, 57 em listas. Seed SQLite legado (`scripts/seed-social.mjs`); seed Supabase (`scripts/seed-supabase.mjs`, contas `<username>@sulco.demo` via Admin API). `--force` trunca dados sociais mantendo catálogo — **não usar com usuários reais**.
+- **Auth em produção:** confirmação de e-mail obrigatória via Supabase Auth + SMTP próprio; templates com `token_hash` para `/api/auth/confirm`; senha mínima 10 e máxima 72 (bcrypt) com blocklist; recuperação/alteração de senha; logout global e encerramento de outras sessões; demo desligada automaticamente em produção e oculta no frontend.
+- **Avatares:** bucket público `avatars`, limite 2 MB, JPEG/PNG/WebP, validação de magic bytes no servidor, upload binário direto, remoção do anterior; campos `avatar_path`/`avatar_color`; fallback de iniciais com cor.
+- **Capas de álbum:** continuam na CDN Deezer (`cover_xl`), sem cópia no Storage (economia de cota/egress e direitos).
+- **Frontend:** 20 páginas (17 originais + `ConfirmEmailPage`, `ForgotPasswordPage`, `ResetPasswordPage`); landing com “Entrar como demonstração” apenas quando `demoEnabled`; modais acessíveis; toasts; estados vazios; layout responsivo; `usePageTitle`; fallback visual de capa; modal “Conta e segurança” no perfil.
 
 ## Limitações
 
+- **Supabase real ainda não testado:** não há credenciais em `.env.local`/ambiente; Auth, Storage, pooler, e-mails e RLS foram validados com PGlite e provedor falso. Falta aplicar as migrations no projeto real, importar o catálogo, configurar SMTP/templates e validar o checklist pós-deploy de `DEPLOYMENT.md`.
+- **SMTP:** necessário configurar provedor próprio no Supabase; o SMTP embutido tem limite baixo e só entrega para membros do projeto.
+- **Planos gratuitos:** Vercel Hobby é para projetos pessoais/não comerciais; Supabase Free pode pausar após ~7 dias sem atividade, não inclui backups automáticos/PITR e tem ~500 MB de banco/~1 GB de Storage. Detalhes e upgrade em `DEPLOYMENT.md`.
+- **`seed-supabase --force`:** apaga todos os perfis e dados sociais (`TRUNCATE ... public.users CASCADE`), inclusive de usuários reais; usar somente em ambiente sem usuários reais.
+- **Arquivo de senha local:** `senha supabase.txt` não rastreado e não lido; mover segredos para `.env.local`/gerenciador de senhas e remover o arquivo.
 - **Spotify:** link do briefing é só a home; sem credenciais da Web API. `spotify_url`/`spotify_id` nulos em 40/40. Para analisar uma seleção Spotify real é preciso **link direto** de playlist/álbum/artista/perfil (e, para automação, credenciais oficiais).
 - **iTunes ausente** em 8 álbuns (`dark-side-of-the-moon`, `tim-maia-1973`, `tropicalia`, `homogenic`, `madvillainy`, `blonde`, `fetch-the-bolt-cutters`, `brat`).
 - **`catalog_number` nulo** em 7 (`fruto-proibido`, `to-pimp-a-butterfly`, `blonde`, `el-mal-querer`, `amarelo`, `de-primeira`, `brat`).
@@ -89,9 +175,10 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 - **Datas parciais** (7 mês, 5 ano) usam dia 01 apenas como preenchimento; a precisão real está em `data_quality`.
 - **Edição digital ≠ original:** tracklist/capa/duração/rótulo da edição vigente da Deezer; diferenças explicadas em `edition_note` e `conflicts` (ex.: Getz/Gilberto 10 vs 8; Clube da Esquina 21 vs 15; To Pimp a Butterfly 16 vs 17; AmarElo 12 vs 11; A Love Supreme 4 vs 3; Songs in the Key of Life 21 vs 17).
 - **Capas via CDN Deezer** (`cover_xl`), sem redistribuição de áudio; URLs podem mudar.
-- **Dados sociais são sintéticos** (não representam pessoas reais).
+- **Dados sociais são sintéticos** (não representam pessoas reais); em produção sem seed, o site começa só com catálogo + contas reais.
 - **Sincronização depende de APIs de terceiros** (limites de taxa/indisponibilidade); por design não há agendador embutido no servidor web.
 - **`record_type` fixado em “Album”**; faceta Soundtrack de *Purple Rain* registrada em conflitos.
+- **PostgreSQL legado/scripts SQLite:** `scripts/import-catalog.mjs`, `reset-db.mjs`, `seed-social.mjs` e `database/schema.sql` permanecem para testes/pipeline local de catálogo; não são usados no runtime da API.
 
 ## Bugs encontrados e corrigidos
 
@@ -101,32 +188,62 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 | 2026-12-21 | Teste manual de UI em tela estreita: o botão “Adicionar álbum” em `/listas/:id` ficava atrás da navegação inferior fixa na posição inicial de scroll; toque acionava “Explorar”. Não é bug de código (comportamento de barra fixa): o botão é alcançável rolando a página; `main` já tem `padding-bottom: 100px`. | Nenhuma alteração; observar em testes futuros de UX (ex.: reduzir altura do herói no mobile). |
 | 2026-12-21 | Overflow horizontal de 26 px na landing em telas estreitas (442 px): os anéis decorativos `.hero__rings` (503 px, `position: absolute`) ultrapassavam a viewport; `body` tinha `overflow-x: hidden`, mas o `scrollWidth` do documento ainda crescia. | Adicionado `overflow-x: clip` ao `html` em `src/styles/base.css`; `scrollWidth` passou a igualar a largura da viewport em todas as rotas testadas. |
 | 2026-12-21 | Console 404 em `/api/lists/13` após excluir uma lista: o React Query ainda refaz a consulta da lista apagada antes do redirecionamento para `/listas`. | Esperado (recurso deixou de existir); sem ação. |
+| 2026-12-22 | Seed social usava username `lu` (2 caracteres), rejeitado pelo check `^[a-z0-9_]{3,20}$` / trigger `handle_new_user` (`invalid_username`). | Username trocado para `lua` em `scripts/seed-social.mjs` (mantém as 12 personas). |
+| 2026-12-22 | Importador PostgreSQL usava placeholders errados no `INSERT` de `public.albums` e comparação JSONB instável na ordem das chaves (falso “updated” a cada execução). | Corrigidos placeholders `$2..$34` e normalização `sortJsonKeys`/`stableStringify` em `scripts/import-catalog-pg.mjs` / `catalog-lib.mjs`; importação real 40/40 + idempotência testadas. |
+| 2026-12-22 | `getFeedItems`/`getListSummary` deixavam listas privadas vazarem no feed/resumos (SEC-005). | Filtro explícito na aplicação + RLS de `lists`, `list_items` e `activities`; atividades de listas privadas não são criadas/removidas ao privatizar. |
+| 2026-12-22 | `/api/auth/demo` e botão demo ficavam disponíveis em produção (SEC-006). | Demo desligada automaticamente em produção (`NODE_ENV`/`VERCEL_ENV`) e por `SULCO_DISABLE_DEMO`; frontend lê `demoEnabled`; seed gera senhas aleatórias quando demo desligada. |
+| 2026-12-22 | Rate limit em memória não valia entre instâncias serverless (SEC-004). | Contador atômico em `private.rate_limits` via `private.hit_rate_limit`; teste com duas instâncias. |
+| 2026-12-22 | `/redefinir-senha` mostrava formulário para sessão normal sem flag de recuperação (SEC-011). | `/api/auth/me` informa `recovery`; frontend exibe tela de link inválido fora de sessão recovery; backend continua exigindo `rc`/`amr recovery`. |
+| 2026-12-22 | Cabeçalhos de segurança ausentes nos estáticos da Vercel (SEC-007). | Headers/CSP adicionados em `vercel.json` e `server/app.mjs`; cache imutável para assets. |
 
-## Deploy na Vercel (2026-12-21)
+## Deploy na Vercel + Supabase (planejado/operacional)
 
-- **Alvo:** plano gratuito (Hobby) — frontend estático pela CDN + **uma** função serverless para toda a API (`api/index.mjs`), invocada por rewrite (`vercel.json`).
-- **Camada de dados no serverless:** SQLite em `/tmp/sulco.db`; a cada **cold start** o banco é reconstruído com `database/schema.sql` + `data/albums.json` (via `importCatalog`) + seed social (`seedSocial`). Enquanto a instância está quente, dados de usuários persistem; ao ser reciclada, volta ao estado demo. `marina / sulco1234` sempre funciona.
-- **Arquivos-chave:** `vercel.json` (build/output/rewrites/`includeFiles: {data/**,database/**}`/`maxDuration 30`), `api/index.mjs` (entry), `server/paths.mjs` (resolver de raiz robusto — o bundle invalida `import.meta.url`), `server/app.mjs` (`createApp` compartilhado), `server/db.mjs` (raiz via resolver + `/tmp` no Vercel), `scripts/import-catalog.mjs` (raiz via resolver).
-- **Verificação local:** simulação de cold start com banco novo em diretório temporário e cwd fora do projeto — catálogo 40, seed 12 usuários, login marina, diário/feed/busca/transparência ok; `npm test` 27/27; `tsc --noEmit`; `npm run build`; `npm start` (SPA + assets + API) ok.
-- **Limitação:** plano Hobby tem disco efêmero; para persistência real, trocar a camada de dados por banco gerenciado (Turso/Neon) — mudança futura, fora do escopo atual.
+- **Guia completo:** [`DEPLOYMENT.md`](DEPLOYMENT.md).
+- **Status da produção:** ainda no deploy antigo (SQLite efêmero em `/tmp`, commit `3060673`), onde cada cold start
+  recriava o banco com catálogo + seed e a conta `marina / sulco1234` sempre existia. Esse comportamento foi
+  **removido do código** da Fase 2: o novo `api/index.mjs` só usa PostgreSQL/Auth/Storage do Supabase.
+- **Checklist mínimo para publicar:** criar projeto Supabase, aplicar as duas migrations, configurar Site URL/
+  Redirect URLs/templates com `token_hash`/SMTP próprio, configurar `.env.local`, rodar
+  `npm run catalog:import:supabase` (e opcionalmente o seed em dev/preview), cadastrar variáveis na Vercel
+  (Production/Preview), fazer deploy e seguir a verificação pós-deploy (§6 do `DEPLOYMENT.md`).
+- **Variáveis:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`,
+  `SUPABASE_DB_SSL_STRICT`, `SUPABASE_DB_POOL_MAX`, `NODE_ENV`, `COOKIE_SECURE`, `SULCO_SITE_URL`,
+  `SULCO_ALLOWED_ORIGINS`, `SULCO_DISABLE_DEMO`, opcional `SULCO_DEMO_PASSWORD`. Nenhuma com prefixo `VITE_`.
 
 ## Próximas tarefas
 
-1. **Spotify:** obter link direto de playlist/álbum/coleção do usuário (ou credenciais da Web API) para preencher `spotify_url`/`spotify_id` com verificação e mudar `spotify_url_status`; enquanto isso, manter a limitação visível.
-2. **Catálogo:** ampliar a curadoria (novos slugs em `scripts/catalog-curation.mjs` + coleta via `fetch-catalog`/snapshots), preencher `catalog_number` e iTunes dos casos ausentes com fontes oficiais de gravadoras.
-3. **Sincronização agendada:** rodar `npm run catalog:fetch` em CI/cron periódico, revisar `data/catalog-report.json` e então `catalog:import`.
-4. **UX mobile:** revisar posicionamento de ações no topo de `/listas/:id` em telas estreitas (evitar sobreposição inicial com a barra inferior).
-5. **Social (evolução):** notificações, comentários em listas, exportação do diário; manter sempre a separação catálogo × usuários.
-6. **Repositório:** inicializar git e versionar (o `.gitignore` já cobre `node_modules`, `dist`, `database/*.db`, `.env`).
+1. **Provisionar Supabase real e publicar:** seguir `DEPLOYMENT.md`; aplicar migrations, configurar Auth/SMTP/
+  templates/Storage, importar catálogo, definir variáveis na Vercel, deploy e validar o checklist pós-deploy com
+  contas reais (cadastro/confirmação/login/recuperação/avatar/listas privadas/RLS).
+2. **Rotina de dados:** configurar `pg_cron` para `private.cleanup_rate_limits()`, dump manual periódico no Free
+  (ou upgrade Pro com backups/PITR) e alertas de uso.
+3. **Spotify:** obter link direto de playlist/álbum/coleção do usuário (ou credenciais da Web API) para preencher
+  `spotify_url`/`spotify_id` com verificação e mudar `spotify_url_status`; enquanto isso, manter a limitação visível.
+4. **Catálogo:** ampliar a curadoria (novos slugs em `scripts/catalog-curation.mjs` + coleta via `fetch-catalog`/
+  snapshots), preencher `catalog_number` e iTunes dos casos ausentes com fontes oficiais de gravadoras.
+5. **Sincronização agendada:** rodar `npm run catalog:fetch` em CI/cron periódico, revisar
+  `data/catalog-report.json` e então `npm run catalog:import:supabase` (ou `catalog:import` no legado SQLite).
+6. **UX mobile:** revisar posicionamento de ações no topo de `/listas/:id` em telas estreitas; validar visualmente
+  os novos fluxos de confirmação/recuperação de e-mail em mobile e desktop.
+7. **Social (evolução):** notificações, comentários em listas, exportação do diário; manter sempre a separação
+  catálogo × usuários e RLS como regra de banco.
 
 ## Como reproduzir / validar rapidamente
 
 ```bash
 npm install
-npm run db:reset
+npm test                           # 50 testes (PGlite/RLS/API/seed/importação + catálogo legado)
+npx tsc --noEmit
+npm run build
 npm run catalog:validate
-npm run catalog:report
-npm test
-npm run build && npm start     # http://localhost:8787  (demo: marina / sulco1234)
-# opcional: node scripts/fetch-catalog.mjs --slug=blue --dry-run
+npm run catalog:report:supabase    # relatório local, sem banco
+
+# Com .env.local do Supabase configurado:
+npm run catalog:import:supabase    # catálogo no PostgreSQL (idempotente)
+npm run seed:social:supabase       # opcional (dev/preview): 12 personas sintéticas
+npm run dev                        # API :8787 + Vite :5173
+# ou: npm run build && npm start   # http://localhost:8787
+
+# Legado SQLite (scripts/testes de catálogo/seed, não é runtime da API):
+npm run db:reset
 ```

@@ -1,61 +1,199 @@
-import { DatabaseSync } from 'node:sqlite';
-import fs from 'node:fs';
-import path from 'node:path';
+import pg from 'pg';
+import { loadEnv } from './env.mjs';
 import { ROOT } from './paths.mjs';
 
+loadEnv();
+
 export { ROOT };
-// Em serverless (Vercel) o sistema de arquivos do projeto é somente leitura;
-// o único diretório gravável é /tmp, reconstruído a cada cold start.
-export const DEFAULT_DB_PATH =
-  process.env.SULCO_DB_PATH ||
-  (process.env.VERCEL ? '/tmp/sulco.db' : path.join(ROOT, 'database', 'sulco.db'));
-export const SCHEMA_PATH = path.join(ROOT, 'database', 'schema.sql');
-export const CATALOG_PATH = path.join(ROOT, 'data', 'albums.json');
+
+/*
+ * Tipos do PostgreSQL -> formatos que a API sempre devolveu (SQLite/TEXT):
+ *   int8 (COUNT/ids) -> number
+ *   numeric          -> number
+ *   date             -> 'YYYY-MM-DD' (evita fuso local do parser padrão)
+ *   timestamptz      -> ISO 8601 UTC
+ */
+pg.types.setTypeParser(20, (value) => Number.parseInt(value, 10));
+pg.types.setTypeParser(1700, (value) => Number.parseFloat(value));
+pg.types.setTypeParser(1082, (value) => value);
+pg.types.setTypeParser(1114, (value) => new Date(`${String(value).replace(' ', 'T')}Z`).toISOString());
+pg.types.setTypeParser(1184, (value) => new Date(String(value).replace(' ', 'T')).toISOString());
 
 export function nowIso() {
   return new Date().toISOString();
 }
 
-export function migrate(db) {
-  const schema = fs.readFileSync(SCHEMA_PATH, 'utf-8');
-  db.exec(schema);
+export class ConfigError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'ConfigError';
+    this.status = 503;
+  }
 }
 
-export function openDb(dbPath = DEFAULT_DB_PATH) {
-  if (dbPath !== ':memory:') {
-    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+let pool = null;
+let injectedPool = null;
+
+/** Injeção de pool em testes (ex.: PGlite) — nunca usada em produção. */
+export function setPoolForTests(poolLike) {
+  injectedPool = poolLike;
+  if (!poolLike && pool) {
+    const old = pool;
+    pool = null;
+    return old.end?.();
   }
-  const db = new DatabaseSync(dbPath);
-  db.exec('PRAGMA foreign_keys = ON;');
-  if (dbPath !== ':memory:') {
-    db.exec('PRAGMA journal_mode = WAL;');
-  }
-  migrate(db);
-  return db;
+  return undefined;
 }
 
-/** Executa fn dentro de uma transação. */
-export function transaction(db, fn) {
-  db.exec('BEGIN IMMEDIATE');
+export function isDatabaseConfigured() {
+  return Boolean(injectedPool || process.env.SUPABASE_DB_URL);
+}
+
+function buildPool() {
+  const raw = process.env.SUPABASE_DB_URL;
+  if (!raw) {
+    throw new ConfigError('Banco de dados não configurado (SUPABASE_DB_URL ausente).');
+  }
+  let connectionString = raw;
+  let isLocal = false;
   try {
-    const result = fn();
-    db.exec('COMMIT');
+    const url = new URL(raw);
+    isLocal = ['localhost', '127.0.0.1', '::1'].includes(url.hostname);
+    // SSL é definido explicitamente abaixo; evita ambiguidade entre versões do pg.
+    url.searchParams.delete('sslmode');
+    url.searchParams.delete('ssl');
+    connectionString = url.toString();
+  } catch {
+    /* string fora do formato URL: usa como veio */
+  }
+  const p = new pg.Pool({
+    connectionString,
+    max: Number(process.env.SUPABASE_DB_POOL_MAX) || 3,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 15_000,
+    allowExitOnIdle: true,
+    ...(isLocal
+      ? {}
+      : {
+          ssl:
+            process.env.SUPABASE_DB_SSL_STRICT === 'true'
+              ? { rejectUnauthorized: true }
+              : { rejectUnauthorized: false },
+        }),
+  });
+  p.on('error', (error) => {
+    console.error('[Sulco] Erro no pool PostgreSQL:', error?.message ?? error);
+  });
+  return p;
+}
+
+function getPool() {
+  if (injectedPool) return injectedPool;
+  if (!pool) pool = buildPool();
+  return pool;
+}
+
+async function runTransaction(setup, fn) {
+  const p = getPool();
+  const client = await p.connect();
+  try {
+    await client.query('begin');
+    if (setup) await setup(client);
+    const result = await fn(client);
+    await client.query('commit');
     return result;
   } catch (error) {
-    db.exec('ROLLBACK');
+    try {
+      await client.query('rollback');
+    } catch {
+      /* conexão já encerrada */
+    }
     throw error;
+  } finally {
+    try {
+      client.release?.();
+    } catch {
+      /* noop */
+    }
   }
 }
 
-export function getMeta(db, key) {
-  const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key);
-  return row ? row.value : null;
+function applyClaims(client, claims) {
+  const sub = claims.sub ? String(claims.sub) : '';
+  return client.query(
+    "select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)",
+    [JSON.stringify(claims), sub]
+  );
 }
 
-export function setMeta(db, key, value) {
-  db.prepare(
-    'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
-  ).run(key, String(value));
+/**
+ * Executa `fn(client)` em transação com papel `anon` e claims anônimos.
+ * Toda query passa por RLS como um visitante não autenticado.
+ */
+export function withAnon(fn) {
+  return runTransaction(async (client) => {
+    await applyClaims(client, { role: 'anon' });
+    await client.query('set local role anon');
+  }, fn);
+}
+
+/**
+ * Executa `fn(client)` em transação com papel `authenticated` e claims do
+ * usuário (sub = auth.uid()). Toda query passa por RLS como o próprio usuário
+ * — mesmo o backend não tem privilégio de bypass dentro desta transação.
+ */
+export function withUser(userId, fn) {
+  if (!userId) return withAnon(fn);
+  return runTransaction(async (client) => {
+    const claims = { sub: String(userId), role: 'authenticated', aud: 'authenticated' };
+    await applyClaims(client, claims);
+    await client.query('set local role authenticated');
+  }, fn);
+}
+
+/**
+ * Conexão administrativa (dona das tabelas): ignora RLS de propósito.
+ * Uso restrito a autenticação (lookup de e-mail), rate limiting e scripts
+ * administrativos. Rotas de dados de usuário usam withUser/withAnon.
+ */
+export function withAdmin(fn) {
+  return runTransaction(null, fn);
+}
+
+export async function pingDatabase() {
+  return withAnon(async (client) => {
+    const { rows } = await client.query('select 1 as ok');
+    return rows[0]?.ok === 1;
+  });
+}
+
+export async function closePool() {
+  if (injectedPool) return;
+  if (pool) {
+    const current = pool;
+    pool = null;
+    await current.end();
+  }
+}
+
+/** Incrementa o contador atômico de rate limiting e informa se está liberado. */
+export async function hitRateLimit(key, limit, windowSeconds) {
+  return withAdmin(async (client) => {
+    const { rows } = await client.query('select allowed, retry_after_seconds from private.hit_rate_limit($1, $2, $3)', [
+      String(key),
+      Number(limit),
+      Number(windowSeconds),
+    ]);
+    return { allowed: Boolean(rows[0]?.allowed), retryAfterSeconds: Number(rows[0]?.retry_after_seconds ?? 1) };
+  });
+}
+
+export async function clearRateLimit(key) {
+  try {
+    await withAdmin((client) => client.query('delete from private.rate_limits where key = $1', [String(key)]));
+  } catch {
+    /* limpeza best-effort */
+  }
 }
 
 export function slugify(value) {

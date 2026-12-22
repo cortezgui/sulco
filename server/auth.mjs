@@ -1,127 +1,84 @@
-import crypto from 'node:crypto';
-import { nowIso } from './db.mjs';
+import { getSupabaseProvider, AuthServiceError } from './supabase.mjs';
+import { withAdmin, withUser, ConfigError } from './db.mjs';
+import { publicUser as buildPublicUser } from './helpers.mjs';
+import { AVATAR_COLORS } from './constants.mjs';
 
-const SESSION_COOKIE = 'sulco_session';
-const SESSION_DAYS = 30;
+export const AUTH_COOKIE = 'sulco_auth';
+const AUTH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 dias
 
-/*
- * Hash de senhas com node:crypto scrypt (algoritmo padrão da plataforma, sem
- * implementação própria de criptografia).
- *
- * Parâmetros atuais (OWASP Password Storage Cheat Sheet — scrypt):
- *   N = 2^17 (131.072), r = 8, p = 1, keylen = 64 bytes, salt aleatório de 16 bytes.
- *   Medido localmente: ~260 ms por hash — aceitável para login/registro.
- *
- * Formatos aceitos na verificação (parametrizados na própria string, para
- * permitir ajustes futuros sem invalidar senhas existentes):
- *   - "scrypt2$N$r$p$salt$hash"  (formato atual, parâmetros explícitos)
- *   - "scrypt$salt$hash"          (legado: N=16384, r=8, p=1 — hashes do seed
- *                                  e contas criadas antes de 2026-12-22)
- *
- * O login faz upgrade transparente: senha verificada em hash legado é
- * regravada no formato atual.
- */
-const SCRYPT_N = 1 << 17;
-const SCRYPT_R = 8;
-const SCRYPT_P = 1;
-const SCRYPT_KEYLEN = 64;
-const SCRYPT_MAXMEM = 160 * 1024 * 1024; // 128·N·r = 128 MiB + folga
-const LEGACY_N = 1 << 14; // 16.384 (padrão antigo)
-const LEGACY_MAXMEM = 64 * 1024 * 1024;
+let providerOverride = null;
 
-export function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto
-    .scryptSync(String(password), salt, SCRYPT_KEYLEN, { N: SCRYPT_N, r: SCRYPT_R, p: SCRYPT_P, maxmem: SCRYPT_MAXMEM })
-    .toString('hex');
-  return `scrypt2$${SCRYPT_N}$${SCRYPT_R}$${SCRYPT_P}$${salt}$${hash}`;
+/** Injeção de provedor falso em testes (sem rede/Supabase real). */
+export function setAuthProviderForTests(provider) {
+  providerOverride = provider;
 }
 
-function scryptEquals(password, salt, expectedHex, params) {
-  const expected = Buffer.from(expectedHex, 'hex');
-  if (expected.length === 0) return false;
-  const actual = crypto.scryptSync(String(password), salt, expected.length, params);
-  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+export function getAuthProvider() {
+  return providerOverride ?? getSupabaseProvider();
 }
 
-/** Verdadeiro se o hash está no formato legado (passível de upgrade no login). */
-export function isLegacyPasswordHash(stored) {
-  return /^scrypt\$[^$]+\$[^$]+$/.test(String(stored ?? ''));
+export function isDemoDisabled() {
+  if (process.env.SULCO_DISABLE_DEMO === 'true') return true;
+  if (process.env.NODE_ENV === 'production') return true;
+  if (process.env.VERCEL_ENV === 'production') return true;
+  return false;
 }
 
-export function verifyPassword(password, stored) {
+function cookieSecure() {
+  if (process.env.COOKIE_SECURE === 'true') return true;
+  if (process.env.COOKIE_SECURE === 'false') return false;
+  return process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) || process.env.VERCEL_ENV === 'production';
+}
+
+function encodeSession(session, options = {}) {
+  const expiresAt = Number(session.expires_at) || Math.floor(Date.now() / 1000) + (Number(session.expires_in) || 3600);
+  const payload = {
+    at: session.access_token,
+    rt: session.refresh_token,
+    exp: expiresAt,
+  };
+  if (options.recovery) payload.rc = 1;
+  return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+}
+
+function decodeSession(value) {
+  if (!value) return null;
   try {
-    const parts = String(stored ?? '').split('$');
-    if (parts.length === 3 && parts[0] === 'scrypt') {
-      return scryptEquals(password, parts[1], parts[2], { N: LEGACY_N, r: 8, p: 1, maxmem: LEGACY_MAXMEM });
-    }
-    if (parts.length === 6 && parts[0] === 'scrypt2') {
-      const n = Number(parts[1]);
-      const r = Number(parts[2]);
-      const p = Number(parts[3]);
-      // Limites defensivos: um hash corrompido/hostil não deve disparar cálculo absurdo.
-      if (!Number.isInteger(n) || n < LEGACY_N || n > 1 << 21) return false;
-      if (!Number.isInteger(r) || r < 1 || r > 32) return false;
-      if (!Number.isInteger(p) || p < 1 || p > 8) return false;
-      if (parts[4].length < 16 || parts[5].length < 32) return false;
-      const maxmem = Math.max(SCRYPT_MAXMEM, 128 * n * r * 2);
-      return scryptEquals(password, parts[4], parts[5], { N: n, r, p, maxmem });
-    }
-    return false;
+    const parsed = JSON.parse(Buffer.from(String(value), 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed.at !== 'string' || typeof parsed.rt !== 'string') return null;
+    return {
+      accessToken: parsed.at,
+      refreshToken: parsed.rt,
+      expiresAt: Number(parsed.exp) || 0,
+      recovery: parsed.rc === 1,
+    };
   } catch {
-    return false;
+    return null;
   }
 }
 
-/*
- * Equalização de tempo no login: quando o usuário não existe, executamos a
- * verificação de senha contra um hash fixo para que a resposta não revele a
- * existência da conta pela diferença de tempo (timing).
- */
-let timingDummyHash = null;
-export function timingEqualizer(password) {
-  if (!timingDummyHash) timingDummyHash = hashPassword('sulco-equalizador-de-tempo');
-  verifyPassword(password, timingDummyHash);
-}
-
-function hashToken(token) {
-  return crypto.createHash('sha256').update(token).digest('hex');
-}
-
-/** Hash SHA-256 do token de sessão (forma como é guardado no banco). */
-export function hashSessionToken(token) {
-  return hashToken(token);
-}
-
-export function createSession(db, userId) {
-  const token = crypto.randomBytes(32).toString('base64url');
-  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)').run(
-    hashToken(token),
-    userId,
-    expires.toISOString(),
-    nowIso()
-  );
-  return { token, expiresAt: expires };
-}
-
-export function setSessionCookie(res, token, expires) {
-  res.cookie(SESSION_COOKIE, token, {
+/** Grava a sessão do Supabase em cookie HttpOnly/Secure/SameSite=Lax. */
+export function setAuthCookie(res, session, options = {}) {
+  res.cookie(AUTH_COOKIE, encodeSession(session, options), {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.COOKIE_SECURE === 'true',
-    expires,
+    secure: cookieSecure(),
+    path: '/',
+    maxAge: AUTH_COOKIE_MAX_AGE * 1000,
+  });
+}
+
+export function clearAuthCookie(res) {
+  res.clearCookie(AUTH_COOKIE, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: cookieSecure(),
     path: '/',
   });
 }
 
-export function clearSessionCookie(res) {
-  res.clearCookie(SESSION_COOKIE, { path: '/' });
-}
-
-export function destroySession(db, token) {
-  if (!token) return;
-  db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
+export function readAuthSession(req) {
+  return decodeSession(req.cookies?.[AUTH_COOKIE]);
 }
 
 export function parseCookies(req, _res, next) {
@@ -143,46 +100,172 @@ export function parseCookies(req, _res, next) {
   next();
 }
 
-export function publicUser(row) {
-  if (!row) return null;
-  return {
-    id: row.id,
-    username: row.username,
-    displayName: row.display_name,
-    email: row.email,
-    bio: row.bio || '',
-    avatarColor: row.avatar_color || 'coral',
-    createdAt: row.created_at,
-  };
+export function publicUser(row, options = {}) {
+  return buildPublicUser(row, options);
 }
 
-export function attachUser(db) {
-  return (req, _res, next) => {
+function sanitizeUsername(claims) {
+  const meta = claims?.user_metadata ?? {};
+  const candidate = String(meta.username || '').trim().toLowerCase();
+  if (/^[a-z0-9_]{3,20}$/.test(candidate)) return candidate;
+  const id = String(claims?.sub || '').replace(/-/g, '');
+  return `user_${id.slice(0, 8) || 'sulco'}`;
+}
+
+function sanitizeDisplayName(claims, fallback) {
+  const meta = claims?.user_metadata ?? {};
+  const name = String(meta.display_name || '').trim().slice(0, 40);
+  return name.length >= 2 ? name : fallback;
+}
+
+function sanitizeColor(claims) {
+  const color = String(claims?.user_metadata?.avatar_color || '');
+  return AVATAR_COLORS.includes(color) ? color : 'coral';
+}
+
+/**
+ * Carrega o perfil público do usuário autenticado. Se o trigger do Supabase
+ * ainda não tiver criado a linha (ex.: conta antiga), cria o perfil mínimo a
+ * partir dos metadados confiáveis do token.
+ */
+async function loadProfile(userId, claims) {
+  const row = await withUser(userId, async (client) => {
+    const { rows } = await client.query('select * from public.users where id = $1', [userId]);
+    return rows[0] ?? null;
+  });
+  if (row) return row;
+
+  const baseUsername = sanitizeUsername(claims);
+  const displayName = sanitizeDisplayName(claims, baseUsername);
+  const color = sanitizeColor(claims);
+  const candidates = [baseUsername, `user_${String(userId).replace(/-/g, '').slice(0, 12)}`];
+  for (const username of candidates) {
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) continue;
+    try {
+      const created = await withAdmin(async (client) => {
+        const { rows } = await client.query(
+          `insert into public.users (id, username, display_name, bio, avatar_color)
+           values ($1, $2, $3, '', $4)
+           on conflict (id) do nothing
+           returning *`,
+          [userId, username, displayName, color]
+        );
+        return rows[0] ?? null;
+      });
+      if (created) return created;
+    } catch (error) {
+      if (String(error?.code) === '23505') continue;
+      throw error;
+    }
+  }
+  return null;
+}
+
+/**
+ * Middleware que valida o cookie de sessão no Supabase, renova o token quando
+ * necessário e carrega `req.user` (perfil público) e `req.auth` (tokens/claims).
+ */
+export function attachUser() {
+  return async (req, res, next) => {
     req.user = null;
-    const token = req.cookies?.[SESSION_COOKIE];
-    if (!token) return next();
-    const session = db
-      .prepare('SELECT user_id, expires_at FROM sessions WHERE token_hash = ?')
-      .get(hashToken(token));
-    if (!session) return next();
-    if (new Date(session.expires_at).getTime() <= Date.now()) {
-      db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hashToken(token));
+    req.auth = null;
+    const cookieSession = readAuthSession(req);
+    if (!cookieSession) return next();
+
+    const provider = getAuthProvider();
+    let accessToken = cookieSession.accessToken;
+    let refreshToken = cookieSession.refreshToken;
+    let expiresAt = cookieSession.expiresAt;
+    let recovery = cookieSession.recovery;
+    let claims = null;
+
+    try {
+      claims = await provider.verifyAccessToken(accessToken);
+    } catch (error) {
+      if (!(error instanceof AuthServiceError)) {
+        if (error instanceof ConfigError) return next(error);
+        return next(error);
+      }
+      if (!refreshToken) {
+        clearAuthCookie(res);
+        return next();
+      }
+      try {
+        const refreshed = await provider.refreshSession(refreshToken);
+        if (!refreshed?.session) {
+          if (refreshed?.invalid) clearAuthCookie(res);
+          return next();
+        }
+        setAuthCookie(res, refreshed.session, { recovery });
+        accessToken = refreshed.session.access_token;
+        refreshToken = refreshed.session.refresh_token;
+        expiresAt = Number(refreshed.session.expires_at) || Math.floor(Date.now() / 1000) + (Number(refreshed.session.expires_in) || 3600);
+        claims = await provider.verifyAccessToken(accessToken);
+      } catch (refreshError) {
+        if (refreshError instanceof ConfigError) return next(refreshError);
+        clearAuthCookie(res);
+        return next();
+      }
+    }
+
+    if (!claims?.sub) {
+      clearAuthCookie(res);
       return next();
     }
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(session.user_id);
-    if (user) {
-      req.user = publicUser(user);
-      req.sessionToken = token;
+
+    req.auth = {
+      accessToken,
+      refreshToken,
+      expiresAt,
+      recovery,
+      claims,
+      userId: String(claims.sub),
+      email: typeof claims.email === 'string' ? claims.email : null,
+    };
+
+    try {
+      const row = await loadProfile(String(claims.sub), claims);
+      if (row) {
+        req.user = publicUser(row, { email: req.auth.email });
+      } else {
+        req.auth = null;
+      }
+    } catch (error) {
+      if (error instanceof ConfigError) return next(error);
+      console.error('[Sulco] Falha ao carregar perfil:', error?.message ?? error);
+      req.auth = null;
     }
-    next();
+    return next();
   };
 }
 
 export function requireAuth(req, res, next) {
-  if (!req.user) {
+  if (!req.user || !req.auth) {
     return res.status(401).json({ error: 'Faça login para continuar.' });
   }
-  next();
+  return next();
 }
 
-export { SESSION_COOKIE };
+/**
+ * Garante que `next` seja um caminho interno seguro (evita open redirect).
+ */
+export function safeNextPath(next, fallback = '/') {
+  const value = Array.isArray(next) ? next[0] : next;
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('\\')) return fallback;
+  if (/[\u0000-\u001f]/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
+/** Origem canônica do site para links de e-mail/redirect. */
+export function siteUrl(req) {
+  const configured = String(process.env.SULCO_SITE_URL || '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  return `${req.protocol}://${req.get('host')}`;
+}
+
+export { AuthServiceError };

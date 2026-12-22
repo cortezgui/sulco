@@ -33,7 +33,7 @@ export function UserCard({ user, showCovers = false, showBio = true }: UserCardP
   return (
     <article className="user-card">
       <Link to={`/u/${user.username}`} className="user-card__identity">
-        <Avatar name={user.displayName} color={user.avatarColor} size="lg" />
+        <Avatar name={user.displayName} color={user.avatarColor} src={user.avatarUrl} size="lg" />
         <span className="user-card__names">
           <strong>{user.displayName}</strong>
           <span>@{user.username}</span>

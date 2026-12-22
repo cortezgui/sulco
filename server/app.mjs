@@ -13,10 +13,12 @@ const API_ONLY_NOTICE =
  * Em desenvolvimento o Vite proxya /api mudando o Host (changeOrigin), então o
  * Origin do navegador (localhost:5173) precisa estar na lista.
  */
-const EXTRA_ALLOWED_ORIGINS = (process.env.SULCO_ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+function extraAllowedOrigins() {
+  return (process.env.SULCO_ALLOWED_ORIGINS ?? 'http://localhost:5173,http://127.0.0.1:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+}
 
 const UNSAFE_METHODS = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 
@@ -33,24 +35,38 @@ function sameOriginGuard(req, res, next) {
   const host = req.headers.host;
   try {
     const originHost = new URL(origin).host;
-    if ((host && originHost === host) || EXTRA_ALLOWED_ORIGINS.includes(origin)) return next();
+    if ((host && originHost === host) || extraAllowedOrigins().includes(origin)) return next();
   } catch {
     /* Origin malformado cai no bloqueio abaixo. */
   }
   return res.status(403).json({ error: 'Origem não autorizada para esta operação.' });
 }
 
+function securityHeaders(_req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; img-src 'self' https://cdn-images.dzcdn.net https://*.supabase.co data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  );
+  // HSTS só faz sentido via HTTPS (produção); no dev local o header é inócuo.
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+}
+
 /**
  * Cria a aplicação Express (API + estáticos quando disponíveis).
  *
  * Usada tanto pelo servidor local (server/index.mjs) quanto pela função
- * serverless da Vercel (api/index.mjs).
+ * serverless da Vercel (api/index.mjs). O banco (PostgreSQL/Supabase) e o
+ * Supabase Auth/Storage são acessados de forma lazy via variáveis de ambiente.
  *
- * @param {import('node:sqlite').DatabaseSync} db
  * @param {{ distDir?: string | null }} [options] Diretório de estáticos do build
  *   (padrão: <raiz>/dist quando existir; `null` força modo somente API).
  */
-export function createApp(db, options = {}) {
+export function createApp(options = {}) {
   const distDir = options.distDir === undefined ? path.join(ROOT, 'dist') : options.distDir;
   const serveStatic = Boolean(distDir) && fs.existsSync(distDir);
 
@@ -61,30 +77,16 @@ export function createApp(db, options = {}) {
   if (process.env.VERCEL) app.set('trust proxy', 1);
   app.use(express.json({ limit: '200kb' }));
 
-  // Cabeçalhos de segurança sem dependências externas.
-  app.use((req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    res.setHeader('X-Frame-Options', 'DENY');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-    res.setHeader(
-      'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' https://cdn-images.dzcdn.net data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
-    );
-    // HSTS só faz sentido via HTTPS (produção); no dev local o header é inócuo.
-    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    next();
-  });
-
+  app.use(securityHeaders);
   app.use(parseCookies);
-  app.use(attachUser(db));
+  app.use(attachUser());
   app.use('/api', sameOriginGuard);
 
-  app.use('/api', (req, res, next) => {
+  app.use('/api', (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
-  app.use('/api', createApiRouter(db));
+  app.use('/api', createApiRouter());
 
   app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'sulco' }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Rota não encontrada.' }));
@@ -112,6 +114,16 @@ export function createApp(db, options = {}) {
     }
     if (error?.type === 'entity.too.large') {
       return res.status(413).json({ error: 'Corpo da requisição muito grande.' });
+    }
+    if (error?.isApiError) {
+      return res.status(error.status || 400).json({ error: error.message, ...(error.extra ?? {}) });
+    }
+    if (error?.name === 'AuthServiceError') {
+      return res.status(error.status || 400).json({ error: error.message, ...(error.code ? { code: error.code } : {}) });
+    }
+    if (error?.name === 'ConfigError' || error?.status === 503) {
+      console.error('[Sulco] Serviço não configurado:', error?.message ?? error);
+      return res.status(503).json({ error: 'Serviço temporariamente indisponível. Tente novamente em instantes.' });
     }
     console.error('[Sulco] Erro não tratado:', error?.message ?? error);
     if (req.path.startsWith('/api')) return res.status(500).json({ error: 'Erro interno do servidor.' });

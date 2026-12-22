@@ -19,6 +19,9 @@ import { StatsPage } from './pages/StatsPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { ConfirmEmailPage } from './pages/ConfirmEmailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -52,6 +55,9 @@ export default function App() {
         <Route path="catalogo-fontes" element={<TransparencyPage />} />
         <Route path="entrar" element={<LoginPage />} />
         <Route path="criar-conta" element={<RegisterPage />} />
+        <Route path="esqueci-senha" element={<ForgotPasswordPage />} />
+        <Route path="redefinir-senha" element={<ResetPasswordPage />} />
+        <Route path="confirmar-email" element={<ConfirmEmailPage />} />
         <Route
           path="feed"
           element={

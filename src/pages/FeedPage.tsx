@@ -209,7 +209,7 @@ function FeedRow({
     return (
       <article className="feed-row">
         <header className="feed-row__head">
-          <Avatar name={actor.displayName} color={actor.avatarColor} size="sm" />
+          <Avatar name={actor.displayName} color={actor.avatarColor} src={actor.avatarUrl} size="sm" />
           <p>
             {actorLink} {hasReview ? 'escreveu uma resenha sobre' : 'registrou uma audição de'}{' '}
             {item.album && (
@@ -235,7 +235,7 @@ function FeedRow({
     return (
       <article className="feed-row">
         <header className="feed-row__head">
-          <Avatar name={actor.displayName} color={actor.avatarColor} size="sm" />
+          <Avatar name={actor.displayName} color={actor.avatarColor} src={actor.avatarUrl} size="sm" />
           <p>
             {actorLink} compartilhou uma nova lista · {time}
           </p>
@@ -254,7 +254,7 @@ function FeedRow({
     return (
       <article className="feed-row feed-row--compact">
         <header className="feed-row__head">
-          <Avatar name={actor.displayName} color={actor.avatarColor} size="sm" />
+          <Avatar name={actor.displayName} color={actor.avatarColor} src={actor.avatarUrl} size="sm" />
           <p>
             {actorLink} começou a seguir{' '}
             <Link to={`/u/${item.targetUser.username}`} className="feed-row__actor">

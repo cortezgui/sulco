@@ -8,7 +8,7 @@ import { useToast } from '../context/ToastContext';
 import { errorMessage } from '../lib/api';
 
 export function LoginPage() {
-  const { user, isLoading, login, demo } = useAuth();
+  const { user, isLoading, login, demo, demoEnabled } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { toast } = useToast();
@@ -101,6 +101,9 @@ export function LoginPage() {
             </button>
           </span>
         </label>
+        <p className="auth-hint" style={{ textAlign: 'right', marginTop: -6 }}>
+          <Link to="/esqueci-senha">Esqueci minha senha</Link>
+        </p>
 
         {error && (
           <p className="form-error" role="alert">
@@ -112,16 +115,20 @@ export function LoginPage() {
           <LogIn size={17} /> {busy === 'form' ? 'Entrando…' : 'Entrar no Sulco'}
         </button>
 
-        <div className="auth-divider">
-          <span>ou experimente sem criar conta</span>
-        </div>
+        {demoEnabled && (
+          <>
+            <div className="auth-divider">
+              <span>ou experimente sem criar conta</span>
+            </div>
 
-        <button type="button" className="ghost-btn btn--block btn--lg auth-demo" onClick={handleDemo} disabled={busy !== null}>
-          <PlayCircle size={18} /> {busy === 'demo' ? 'Abrindo a conta demo…' : 'Entrar como demonstração'}
-        </button>
-        <p className="auth-hint">
-          A conta demo é <strong>@marina</strong> (senha <code>sulco1234</code>) e já vem com diário, resenhas, listas e amigos. Todos os dados sociais da demonstração são sintéticos.
-        </p>
+            <button type="button" className="ghost-btn btn--block btn--lg auth-demo" onClick={handleDemo} disabled={busy !== null}>
+              <PlayCircle size={18} /> {busy === 'demo' ? 'Abrindo a conta demo…' : 'Entrar como demonstração'}
+            </button>
+            <p className="auth-hint">
+              A conta demo é <strong>@marina</strong> (senha <code>sulco1234</code>) e já vem com diário, resenhas, listas e amigos. Todos os dados sociais da demonstração são sintéticos.
+            </p>
+          </>
+        )}
 
         <p className="auth-switch">
           Ainda não tem conta? <Link to="/criar-conta">Criar minha conta</Link>

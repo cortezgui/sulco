@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { MailCheck, UserPlus } from 'lucide-react';
 import { AuthShell } from '../components/AuthShell';
 import { FullPageLoader } from '../components/FullPageLoader';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { errorMessage } from '../lib/api';
+import { api, errorMessage } from '../lib/api';
 
 export function RegisterPage() {
   const { user, isLoading, register } = useAuth();
@@ -19,9 +19,12 @@ export function RegisterPage() {
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [resendNote, setResendNote] = useState('');
 
   if (isLoading) return <FullPageLoader label="Preparando seu caderno de discos…" />;
-  if (user && !busy) return <Navigate to="/feed" replace />;
+  if (user && !busy && !pendingEmail) return <Navigate to="/feed" replace />;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -42,12 +45,77 @@ export function RegisterPage() {
         email: email.trim().toLowerCase(),
         password,
       });
-      toast(`Bem-vindo ao Sulco, ${created.displayName.split(' ')[0]}! Seu diário começa agora.`);
+      if (created.needsEmailConfirmation) {
+        setPendingEmail(created.user.email || email.trim().toLowerCase());
+        toast('Conta criada! Confirme seu e-mail para entrar.', 'info');
+        setBusy(false);
+        return;
+      }
+      toast(`Bem-vindo ao Sulco, ${created.user.displayName.split(' ')[0]}! Seu diário começa agora.`);
       navigate('/feed', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
       setBusy(false);
     }
+  }
+
+  async function handleResend() {
+    if (!pendingEmail) return;
+    setResending(true);
+    setResendNote('');
+    try {
+      const result = await api<{ ok: boolean; message: string }>('/auth/resend-confirmation', {
+        method: 'POST',
+        body: { email: pendingEmail },
+      });
+      setResendNote(result.message);
+    } catch (err) {
+      setResendNote(errorMessage(err));
+    } finally {
+      setResending(false);
+    }
+  }
+
+  if (pendingEmail) {
+    return (
+      <AuthShell
+        eyebrow="FALTA SÓ UM PASSO"
+        title={
+          <>
+            Confirme o seu <em>e-mail</em>.
+          </>
+        }
+        subtitle="Enviamos um link de confirmação para o endereço informado. Ele abre a confirmação automaticamente e já deixa você conectado."
+        asideTitle={
+          <>
+            Um álbum por vez, <em>para sempre</em>.
+          </>
+        }
+        asideText="Sem pressa e sem algoritmo mandando no seu gosto: explore por década, gênero ou curiosidade e registre o que ficou."
+      >
+        <div className="auth-form">
+          <div className="panel">
+            <p>
+              <MailCheck size={18} aria-hidden="true" /> Verifique a caixa de entrada de <strong>{pendingEmail}</strong> (e também o spam/lixo eletrônico).
+            </p>
+            <p className="panel__footnote">
+              O link expira depois de algum tempo. Se não chegar, peça um novo abaixo.
+            </p>
+          </div>
+          {resendNote && (
+            <p className="auth-hint" role="status">
+              {resendNote}
+            </p>
+          )}
+          <button type="button" className="btn btn--primary btn--block btn--lg" onClick={handleResend} disabled={resending}>
+            {resending ? 'Reenviando…' : 'Reenviar e-mail de confirmação'}
+          </button>
+          <p className="auth-switch">
+            Já confirmou? <Link to="/entrar">Entrar</Link>
+          </p>
+        </div>
+      </AuthShell>
+    );
   }
 
   return (
@@ -108,7 +176,7 @@ export function RegisterPage() {
           <UserPlus size={17} /> {busy ? 'Criando sua conta…' : 'Criar minha conta'}
         </button>
         <p className="auth-hint">
-          Sua senha é guardada com hash <code>scrypt</code> e nunca aparece para ninguém. Você pode editar nome, bio e cor do avatar depois.
+          A confirmação do e-mail é obrigatória antes do primeiro login. Sua senha é protegida pelo Supabase Auth e nunca é visível para outros usuários.
         </p>
         <p className="auth-switch">
           Já tem uma conta? <Link to="/entrar">Entrar</Link>

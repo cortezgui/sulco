@@ -26,7 +26,7 @@ export function EntryCard({ entry, showAlbum = false, showUser = true, onLike, o
       {showUser && entry.user && (
         <header className="entry-card__head">
           <Link to={`/u/${entry.user.username}`} className="entry-card__user">
-            <Avatar name={entry.user.displayName} color={entry.user.avatarColor} size="sm" />
+            <Avatar name={entry.user.displayName} color={entry.user.avatarColor} src={entry.user.avatarUrl} size="sm" />
             <span>
               <strong>{entry.user.displayName}</strong>
               <span className="entry-card__handle">@{entry.user.username}</span>

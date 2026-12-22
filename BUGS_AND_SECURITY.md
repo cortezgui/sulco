@@ -28,10 +28,11 @@
 | SEC-004 | Ausência de rate limiting em login e cadastro | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
 | SEC-005 | Listas privadas vazavam no feed e em resumos | Vulnerabilidades de segurança | P0 | CRÍTICA | CORRIGIDO |
 | SEC-006 | Login demo exposto em produção | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
-| SEC-007 | Cabeçalhos de segurança ausentes no frontend Vercel | Vulnerabilidades de segurança | P2 | MÉDIA | EM CORREÇÃO |
+| SEC-007 | Cabeçalhos de segurança ausentes no frontend Vercel | Vulnerabilidades de segurança | P2 | MÉDIA | CORRIGIDO |
 | SEC-008 | Mutações sem validação de Origin (CSRF) | Vulnerabilidades de segurança | P2 | MÉDIA | CORRIGIDO |
 | SEC-009 | Variável global `currentViewerId` compartilhada entre requisições | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
 | SEC-010 | Frontend exigia senha mínima 8, backend 10 | Vulnerabilidades de segurança | P3 | BAIXA | CORRIGIDO |
+| SEC-011 | Tela de redefinição aceitava sessão comum sem flag de recuperação | Vulnerabilidades de segurança | P3 | BAIXA | CORRIGIDO |
 
 ---
 
@@ -108,8 +109,8 @@ do catálogo, que são públicos por design.
 - **Descrição:** não havia limite de tentativas de login nem de criação de contas.
 - **Localização:** `server/api.mjs`
 - **Impacto:** força bruta de senhas e criação abusiva de contas.
-- **Solução aplicada:** limite em memória por IP+login (10 falhas/10 min) e por IP no cadastro (5/hora). Limitação conhecida: em ambiente serverless com múltiplas instâncias o limite é por réplica; substituído na fase Supabase por contador atômico no PostgreSQL (`private.rate_limits`) mais os limites nativos do Supabase Auth.
-- **Testes realizados:** revisão de código e smoke manual; teste automatizado do bloqueio será adicionado na fase Supabase.
+- **Solução aplicada:** limite em memória por IP+login (10 falhas/10 min) e por IP no cadastro (5/hora) na Fase 1. Na Fase 2, o limitador em memória (que era por réplica no serverless) foi substituído por contador **atômico no PostgreSQL** (`private.rate_limits` + `private.hit_rate_limit(key, limite, janela)` com `security definer` e schema `private` inacessível a `anon`/`authenticated`); o cookie/sessão também usa `trust proxy` na Vercel para identificar o IP do cliente. Limites aplicados: login 10/10 min por IP+login (limpo em sucesso), cadastro 5/h por IP, recuperação 5/h por IP + 3/15 min por e-mail, reenvio 5/h por IP + 3/15 min por e-mail, troca de senha 10/h por usuário. O Supabase Auth mantém seus próprios limites como segunda camada.
+- **Testes realizados:** `tests/rls.test.mjs` (atomicidade/isolamento do schema `private`) e `tests/security.test.mjs` (duas instâncias do servidor compartilham o limite de login; 11ª tentativa retorna 429 com `Retry-After`; limpeza permite nova tentativa). `npm test` 50/50.
 - **Estado atual:** CORRIGIDO
 
 ### SEC-005 — Listas privadas vazavam no feed e em resumos
@@ -119,8 +120,8 @@ do catálogo, que são públicos por design.
 - **Descrição:** `getFeedItems` serializava o resumo de qualquer lista referenciada em `activities`, inclusive listas privadas de outros usuários; `getListSummary` não verificava a visibilidade ao ser chamado internamente, permitindo que nome, descrição, capas e contagem de álbuns de uma lista privada aparecessem no feed global/de seguidores.
 - **Localização:** `server/helpers.mjs` (`getFeedItems`, `getListSummary`)
 - **Impacto:** vazamento de dados marcados como privados.
-- **Solução aplicada:** (1) `getFeedItems` descarta atividades cujo `list_id` aponte para lista inexistente ou privada de outro usuário; (2) `getListSummary` retorna `null` para lista privada quando o visualizador não é o dono; (3) na migração Supabase, política de RLS em `lists` e `activities` repete a regra no banco (defesa em profundidade).
-- **Testes realizados:** `tests/security.test.mjs` (feed de terceiro omite a lista privada, feed do dono exibe; `GET /api/lists/:id` privada retorna 404 para terceiro; `getListSummary` nulo para não dono) e `npm test` 32/32.
+- **Solução aplicada:** (1) na Fase 1, `getFeedItems` passou a descartar atividades cujo `list_id` aponte para lista inexistente ou privada de outro usuário e `getListSummary` retorna `null` para lista privada quando o visualizador não é o dono; (2) na migração para Supabase/PostgreSQL, RLS em `public.lists` (`is_public or user_id = auth.uid()`), em `public.list_items` (via `exists` na lista visível) e em `public.activities` (atividade de lista privada visível só ao dono) repete a regra no banco (defesa em profundidade); (3) atividades de lista privada não são mais criadas, e ao tornar uma lista privada a atividade `listed` correspondente é removida; (4) o seed social só gera atividade para listas públicas e o teste de RLS garante que terceiros/anônimos não leem listas/itens/atividades privadas.
+- **Testes realizados:** `tests/security.test.mjs` (feed de terceiro omite a lista privada, feed do dono exibe; `GET /api/lists/:id` privada retorna 404 para terceiro; `getListSummary` nulo para não dono) e `tests/rls.test.mjs` (RLS de listas, itens e atividades com PGlite); `npm test` 50/50.
 - **Estado atual:** CORRIGIDO
 
 ### SEC-006 — Login demo exposto em produção
@@ -130,9 +131,9 @@ do catálogo, que são públicos por design.
 - **Descrição:** `POST /api/auth/demo` abria sessão como `marina` em qualquer ambiente, e o frontend exibia botão e credenciais da demo em produção.
 - **Localização:** `server/api.mjs`, `src/pages/LoginPage.tsx`
 - **Impacto:** qualquer visitante podia assumir a conta demo em produção; com RLS, a demo continuaria compartilhando uma única conta pública.
-- **Solução aplicada:** flag `SULCO_DISABLE_DEMO=true` bloqueia o endpoint com 404; o frontend passará a ocultar o bloco demo quando a API informar `demoEnabled: false`; produção usa Supabase sem seed demo.
-- **Testes realizados:** `tests/security.test.mjs` (com flag ativa, `POST /api/auth/demo` retorna 404).
-- **Estado atual:** CORRIGIDO (configurar `SULCO_DISABLE_DEMO=true` na Vercel antes do go-live)
+- **Solução aplicada:** na Fase 1, flag `SULCO_DISABLE_DEMO=true` bloqueou `POST /api/auth/demo` com 404; na Fase 2 (Supabase), `isDemoDisabled()` também desliga a demo automaticamente quando `NODE_ENV=production` ou `VERCEL_ENV=production`, o frontend oculta o bloco demo quando `/api/auth/me` retorna `demoEnabled: false`, o seed social em produção exige `--allow-production` e, com a demo desligada, cria as contas sintéticas com **senhas aleatórias** (sem possibilidade de login) em vez de `sulco1234`. A senha demo em dev/preview pode ser definida por `SULCO_DEMO_PASSWORD`.
+- **Testes realizados:** `tests/security.test.mjs` (com flag ativa, `POST /api/auth/demo` retorna 404; `/api/auth/me` reflete `demoEnabled`) e `tests/seed-pg.test.mjs` (seed recusa produção sem `--allow-production`; em produção desabilita login demo e grava `demo_account=disabled`). `npm test` 50/50.
+- **Estado atual:** CORRIGIDO (produção desliga automaticamente; `SULCO_DISABLE_DEMO=true` é recomendado também em Preview)
 
 ### SEC-007 — Cabeçalhos de segurança ausentes no frontend Vercel
 
@@ -141,9 +142,9 @@ do catálogo, que são públicos por design.
 - **Descrição:** a produção na Vercel (`/` estático) respondia apenas com HSTS parcial e cache; sem CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` ou `Permissions-Policy`.
 - **Localização:** `vercel.json`, `server/app.mjs`
 - **Impacto:** ausência de defesa em profundidade contra XSS, clickjacking e sniffing no frontend.
-- **Solução aplicada:** cabeçalhos adicionados ao Express (`server/app.mjs`); falta publicar os mesmos headers para estáticos em `vercel.json` (CSP com CDN Deezer e Storage Supabase).
-- **Testes realizados:** `tests/security.test.mjs` valida headers na API; validação em produção após deploy.
-- **Estado atual:** EM CORREÇÃO
+- **Solução aplicada:** cabeçalhos adicionados ao Express (`server/app.mjs`) e publicados também para os estáticos em `vercel.json`: `Content-Security-Policy` (com `img-src` liberando a CDN Deezer e `https://*.supabase.co` para avatares; `connect-src 'self'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` e `Strict-Transport-Security`; assets com cache imutável. A autenticação migrou para BFF: cookie `sulco_auth` `HttpOnly; Secure; SameSite=Lax` sem SDK Supabase nem tokens no browser; `sameOriginGuard` continua validando `Origin` em mutações. Em produção o cookie é `Secure` por padrão (`NODE_ENV=production`/Vercel) e a sessão é renovada no servidor com refresh token.
+- **Testes realizados:** `tests/security.test.mjs` valida CSP (incluindo `*.supabase.co`), HSTS, `nosniff`, `X-Frame-Options` e bloqueio de `Origin` cross-site; header de produção verificado no checklist pós-deploy (`DEPLOYMENT.md` §6).
+- **Estado atual:** CORRIGIDO
 
 ### SEC-008 — Mutações sem validação de Origin (CSRF)
 
@@ -176,6 +177,17 @@ do catálogo, que são públicos por design.
 - **Impacto:** mensagem de erro divergente e UX confusa.
 - **Solução aplicada:** validação e dica atualizadas para 10 caracteres.
 - **Testes realizados:** `npm run build` e revisão de código.
+- **Estado atual:** CORRIGIDO
+
+### SEC-011 — Tela de redefinição aceitava sessão comum sem flag de recuperação
+
+- **Data de identificação:** 2026-12-22
+- **Categoria:** Vulnerabilidades de segurança · **Prioridade:** P3 · **Gravidade:** BAIXA
+- **Descrição:** ao migrar para o Supabase Auth, `/redefinir-senha` exibia o formulário para qualquer usuário logado; apenas o backend (`POST /api/auth/reset-password`) verificava a marcação de recuperação (`rc=1` no cookie ou `amr` com `method=recovery`) e retornava 403. O usuário via um formulário que não podia concluir.
+- **Localização:** `server/api.mjs` (`GET /api/auth/me`, `POST /api/auth/reset-password`), `src/context/AuthContext.tsx`, `src/pages/ResetPasswordPage.tsx`
+- **Impacto:** UX confusa e tentativa desnecessária de mutação; sem bypass de autorização (o backend já bloqueava).
+- **Solução aplicada:** `GET /api/auth/me` passou a informar `recovery` (sessão de recuperação via `rc`/`amr`); o `AuthContext` expõe o campo e `ResetPasswordPage` mostra a tela de link inválido quando não há sessão de recuperação (inclusive para usuário logado em sessão comum). O backend continua validando a flag em `/auth/reset-password`.
+- **Testes realizados:** `tests/security.test.mjs` valida `recovery: true` na sessão de recuperação e `recovery: false` após login normal; `npx tsc --noEmit` e `npm run build` ok; `npm test` 50/50.
 - **Estado atual:** CORRIGIDO
 
 ---

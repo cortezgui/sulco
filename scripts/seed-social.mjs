@@ -13,9 +13,9 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { openDb, nowIso } from '../server/db.mjs';
-import { hashPassword } from '../server/auth.mjs';
-import { AVATAR_COLORS } from '../server/helpers.mjs';
+import { openDb, nowIso } from '../server/sqlite-db.mjs';
+import { hashPassword } from '../server/legacy-password.mjs';
+import { AVATAR_COLORS } from '../server/constants.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -128,7 +128,7 @@ const USERS = [
     want: ['kind-of-blue', 'cartola-1976', 'transa', 'tabua-de-esmeralda'],
   },
   {
-    username: 'lu',
+    username: 'lua',
     name: 'Luísa Prado',
     color: 'lime',
     bio: 'Cresci ouvindo MPB no carro do meu pai. Hoje estudo cada encarte como quem estuda história.',
@@ -322,17 +322,17 @@ const USERS = [
 ];
 
 const FOLLOWS = {
-  marina: ['rafa', 'lu', 'nina', 'theo', 'bia'],
-  rafa: ['marina', 'pedro', 'nina', 'lu', 'caio'],
+  marina: ['rafa', 'lua', 'nina', 'theo', 'bia'],
+  rafa: ['marina', 'pedro', 'nina', 'lua', 'caio'],
   bia: ['marina', 'yasmin', 'malu', 'caio', 'theo'],
   theo: ['marina', 'duda', 'bia', 'yasmin', 'gustavo'],
   lu: ['marina', 'gustavo', 'duda', 'rafa', 'nina'],
   caio: ['rafa', 'nina', 'bia', 'marina'],
-  nina: ['marina', 'lu', 'rafa', 'yasmin', 'caio'],
-  pedro: ['rafa', 'marina', 'lu', 'bia'],
-  duda: ['theo', 'lu', 'marina', 'gustavo', 'bia'],
+  nina: ['marina', 'lua', 'rafa', 'yasmin', 'caio'],
+  pedro: ['rafa', 'marina', 'lua', 'bia'],
+  duda: ['theo', 'lua', 'marina', 'gustavo', 'bia'],
   malu: ['bia', 'marina', 'theo', 'gustavo', 'yasmin'],
-  gustavo: ['lu', 'marina', 'malu', 'theo', 'duda'],
+  gustavo: ['lua', 'marina', 'malu', 'theo', 'duda'],
   yasmin: ['bia', 'theo', 'malu', 'marina', 'caio'],
 };
 
@@ -394,7 +394,7 @@ const LISTS = [
     notes: ['Um ensaio em forma de disco.', 'Cada vinheta é uma página.', 'Urgente do início ao fim.', 'Samba, soul e batida de baile.', 'Bônus: R&B para a madrugada.'],
   },
   {
-    owner: 'lu',
+    owner: 'lua',
     title: 'Tropicália e arredores',
     description: 'O Brasil que se reinventou nos anos 1960 e 70, com guitarras elétricas, antopofagia e muita coragem.',
     isRanked: false,
@@ -451,18 +451,26 @@ const LISTS = [
 ];
 
 const LIST_LIKES = {
-  'Discos para começar o dia devagar': ['rafa', 'lu', 'nina', 'malu'],
-  'MPB essencial em dez álbuns': ['rafa', 'bia', 'theo', 'lu', 'caio', 'nina', 'pedro', 'duda', 'malu', 'gustavo', 'yasmin'],
+  'Discos para começar o dia devagar': ['rafa', 'lua', 'nina', 'malu'],
+  'MPB essencial em dez álbuns': ['rafa', 'bia', 'theo', 'lua', 'caio', 'nina', 'pedro', 'duda', 'malu', 'gustavo', 'yasmin'],
   'Jazz que mudou o século': ['marina', 'pedro', 'nina', 'gustavo'],
   'Pista de dança infinita': ['marina', 'theo', 'yasmin', 'caio', 'malu'],
   'Hip-hop para ouvir de cabo a rabo': ['marina', 'bia', 'duda', 'yasmin', 'pedro'],
   'Tropicália e arredores': ['marina', 'rafa', 'nina', 'gustavo', 'duda'],
-  'Vozes que reinventaram o pop': ['marina', 'bia', 'yasmin', 'lu', 'caio'],
-  'Rock clássico em oito discos': ['marina', 'rafa', 'bia', 'lu'],
+  'Vozes que reinventaram o pop': ['marina', 'bia', 'yasmin', 'lua', 'caio'],
+  'Rock clássico em oito discos': ['marina', 'rafa', 'bia', 'lua'],
   'Soul, funk e discos para dançar descalça': ['marina', 'bia', 'yasmin', 'theo'],
-  'Latinoamérica em vinil': ['marina', 'lu', 'nina', 'malu'],
+  'Latinoamérica em vinil': ['marina', 'lua', 'nina', 'malu'],
   'R&B moderno essencial': ['marina', 'bia', 'theo', 'caio', 'nina', 'malu'],
 };
+
+// Dados reexportados para o seed PostgreSQL/Supabase (scripts/seed-supabase.mjs)
+// reutilizar exatamente as mesmas personas e conteúdo sintético.
+export const SEED_USERS = USERS;
+export const SEED_FOLLOWS = FOLLOWS;
+export const SEED_LISTS = LISTS;
+export const SEED_LIST_LIKES = LIST_LIKES;
+export { mulberry32, dateDaysAgo, timestampDaysAgo };
 
 // ───────────────────────────── utilidades ─────────────────────────────
 function mulberry32(seed) {
