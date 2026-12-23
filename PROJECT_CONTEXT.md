@@ -5,24 +5,31 @@
 
 ## Estado atual
 
-- **Data do registro:** 2026-12-22
+- **Data do registro:** 2026-12-23
 - **Produto:** Sulco — plataforma web full-stack de catalogação e avaliação de álbuns (“Sua vida em discos.”), em pt-BR.
-- **Status:** Fases 1 e 2 concluídas no código. Frontend (20 páginas), API Express (BFF), PostgreSQL/Supabase
-  (schema + RLS + Storage + Auth), pipeline de catálogo, 50 testes automatizados e documentação de deploy.
-  **Ainda não há projeto Supabase provisionado com credenciais** — migrations foram validadas com PGlite (WASM) e
-  os fluxos de Auth/Storage com provedor falso; falta aplicar no Supabase real e publicar.
-- **Verificação local (2026-12-22):** `npx tsc --noEmit` ok · `npm run build` ok · `npm test` **50/50**
-  (`rls` 8, `security` 8, `import` 10, `import-pg` 4, `seed-pg` 3, `catalog` demais) ·
-  `npm run catalog:validate` 0 erros/0 duplicatas · `node scripts/import-catalog-pg.mjs --report-only` ok.
-  Os scripts `catalog:import:supabase` e `seed:social:supabase` sem credenciais falham com mensagem clara de
-  `ConfigError`.
-- **Repositório:** git em `main`. Commit `de021d8` (Fase 1: backup SQLite, correções de segurança e registro em
-  `BUGS_AND_SECURITY.md`) e commit da Fase 2 (migração Vercel + Supabase), ambos locais — **sem push e sem deploy**
-  até autorização do usuário. A produção na Vercel ainda está na versão SQLite anterior (`3060673`).
-- **Segredos:** `.env.local` só contém `VERCEL_OIDC_TOKEN` até o usuário configurar as chaves do Supabase.
-  Nenhum valor de segredo foi lido ou impresso. Havia um arquivo não rastreado `senha supabase.txt` na raiz
-  (ignorado via `.git/info/exclude` e padrão `senha*.txt` no `.gitignore`); deve ser movido para o gerenciador de
-  senhas/`.env.local` e apagado.
+- **Status:** Fases 1 e 2 concluídas e **integradas em produção** (Vercel + Supabase real). Frontend (20 páginas),
+  API Express BFF, PostgreSQL/Supabase com RLS, Auth, Storage, pipeline de catálogo, 52 testes automatizados e
+  documentação de deploy.
+- **Verificação em produção (2026-12-23):** `https://sulco-three.vercel.app` (projeto Vercel `sulco`, org
+  `cortez20`) publicado via `vercel --prod`; Supabase real ref `uruqmdpdavpmyxpqycbl`, pooler transacional
+  `aws-2-us-east-1.pooler.supabase.com:6543` (usuário `postgres.uruqmdpdavpmyxpqycbl`); migrations aplicadas e
+  RLS/Storage ativos; catálogo com 40 álbuns/506 faixas; seed social com 12 personas sintéticas (senhas aleatórias
+  em produção; demo desligada). Validado ao vivo: `/api/health`, `/api/auth/me`
+  (`{user:null,demoEnabled:false,recovery:false}`), `/api/auth/demo` 404, `/api/albums` total 40, `/api/landing`,
+  login por usuário com cookie `HttpOnly; Secure; SameSite=Lax`, perfil, lista privada (404 para anônimo),
+  audição/resenha, upload/remoção de avatar no Storage e logout com revogação do refresh token.
+- **Verificação local (2026-12-23):** `npx tsc --noEmit` ok · `npm run build` ok · `npm test` **52/52**
+  (inclui `tests/db-parsers.test.mjs`; `rls` 8, `security` 8, `import` 10, `import-pg` 4, `seed-pg` 3,
+  `catalog` demais) · `npm run catalog:validate` 0 erros/0 duplicatas ·
+  `node scripts/import-catalog-pg.mjs --report-only` ok.
+- **Repositório:** git em `main`; `origin/main` = `6135a49`; commits locais `bffb6e2` (parsers/import/consultas em
+  lote) e `f42c397` (`vercel.json`) e os commits de documentação ainda **sem push**; a produção foi publicada via
+  CLI a partir do diretório local. O projeto Vercel não está conectado ao GitHub para deploy automático
+  (`vercel git connect`).
+- **Segredos:** `.env.local` contém as chaves do projeto Supabase real (não versionado; nenhum valor foi lido ou
+  impresso) e as variáveis equivalentes foram cadastradas na Vercel (Production/Preview), com
+  `SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_DB_URL` marcadas como sensitive. O arquivo `senha supabase.txt` não
+  existe mais no diretório do projeto.
 
 ## Arquitetura de produção (Vercel Hobby + Supabase Free)
 
@@ -65,8 +72,8 @@ Browser → Vercel CDN (dist/ estático) + função serverless api/index.mjs (/a
 - **Segurança HTTP:** CSP com `img-src` para `cdn-images.dzcdn.net` e `https://*.supabase.co`, `connect-src 'self'`,
   HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`; headers em `vercel.json`
   (estáticos) e `server/app.mjs` (API); `sameOriginGuard` anti-CSRF; assets imutáveis em `/assets/*`.
-- **Vercel:** `vercel.json` (Vite → `dist/`, rewrites `/api/*` → `/api`, fallback SPA, `includeFiles` de
-  `data/albums.json`, `data/catalog-report.json`, `database/schema.sql`, `maxDuration: 30`), `api/index.mjs`
+- **Vercel:** `vercel.json` (Vite → `dist/`, rewrites `/api/*` → `/api`, fallback SPA, `includeFiles` em glob
+  único `"{data/albums.json,data/catalog-report.json,database/schema.sql}"`, `maxDuration: 30`), `api/index.mjs`
   (sem SQLite/seed em cold start), Node `22.x`.
 
 Passo a passo completo de provisionamento, templates de e-mail, variáveis por ambiente, limites dos planos
@@ -122,7 +129,7 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 | `scripts/import-catalog-pg.mjs` | Importador PostgreSQL do catálogo, idempotente, com validação/merge de `catalog-lib.mjs` (`--report-only`, `--override-manual`). Testado com PGlite (fixtures + 40 álbuns reais). |
 | `scripts/seed-supabase.mjs` | Seed social das 12 personas via Admin API + transação PostgreSQL; `--force`, `--allow-production`; senhas aleatórias quando demo desligada. |
 | `scripts/import-catalog.mjs`, `reset-db.mjs`, `seed-social.mjs` | Pipeline SQLite legado preservado para scripts/testes de catálogo/seed local. |
-| `tests/pglite-server.mjs`, `tests/rls.test.mjs`, `tests/security.test.mjs`, `tests/import-pg.test.mjs`, `tests/seed-pg.test.mjs` | Harness PGlite + provedor falso e testes de RLS, Storage, rate limit, API/BFF, importação PostgreSQL e seed Supabase. |
+| `tests/pglite-server.mjs`, `tests/rls.test.mjs`, `tests/security.test.mjs`, `tests/import-pg.test.mjs`, `tests/seed-pg.test.mjs`, `tests/db-parsers.test.mjs` | Harness PGlite + provedor falso e testes de RLS, Storage, rate limit, API/BFF, importação PostgreSQL, seed Supabase e regressão dos parsers `timestamptz`/`timestamp`. |
 | `tests/catalog.test.mjs`, `tests/import.test.mjs`, `tests/fixtures.mjs` | Testes do pipeline de catálogo/importação SQLite legado. |
 | `src/pages/ConfirmEmailPage.tsx`, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | Novas páginas dos fluxos de confirmação e recuperação de e-mail/senha. |
 | `src/components/Avatar.tsx`, `src/context/AuthContext.tsx`, `src/pages/ProfilePage.tsx`, `RegisterPage`, `LoginPage`, `LandingPage` | Avatar com imagem do Storage, `AuthMe` (`demoEnabled`, `recovery`), upload/remoção de avatar, conta e segurança. |
@@ -155,7 +162,7 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 - **Curadoria de conteúdo:** 40 títulos de exibição normalizados (NFC), artistas principais ajustados onde as fontes divergem (`featured_artists` só em Getz/Gilberto: Antônio Carlos Jobim), 51 gêneros com `genre_sources`, 40 notas editoriais originais, 12 `editorial_pick`, `edition_title` só em `abbey-road`.
 - **Faixas:** NFC em tudo; sufixos de remaster removidos na exibição (`Abbey Road`, `Rumours`, `Tropicália`), “Cordao”→“Cordão” em `Construção`, marcadores genuínos mantidos; posições 1..n achatando discos; `duration_ms = round(duration*1000)`; `tracks` em `manual_fields` onde títulos mudaram (4 álbuns).
 - **Campos Spotify:** `null` + `spotify_url_status: "nao_verificado"`; UI mostra “Buscar no Spotify” e explica a limitação.
-- **Dados sociais:** 12 personas sintéticas (Marina, Rafa, Bia, Theo, **Lua** — username `lua` para cumprir mínimo de 3 caracteres, Caio, Nina, Pedro, Duda, Malu, Gustavo, Yasmin); 176 audições/57 resenhas, 70 favoritos, 53 “quero ouvir”, 12 listas, 58 follows, 438 curtidas em resenhas, 57 em listas. Seed SQLite legado (`scripts/seed-social.mjs`); seed Supabase (`scripts/seed-supabase.mjs`, contas `<username>@sulco.demo` via Admin API). `--force` trunca dados sociais mantendo catálogo — **não usar com usuários reais**.
+- **Dados sociais (seed Supabase real):** 12 personas sintéticas (Marina, Rafa, Bia, Theo, **Lua** — username `lua` para cumprir mínimo de 3 caracteres, Caio, Nina, Pedro, Duda, Malu, Gustavo, Yasmin); 176 audições/57 resenhas, 70 favoritos, 53 “quero ouvir”, 12 listas (78 itens; 11 públicas + 1 privada), 53 follows, 399 curtidas em resenhas, 57 em listas. Seed SQLite legado (`scripts/seed-social.mjs`); seed Supabase (`scripts/seed-supabase.mjs`, contas `<username>@sulco.demo` via Admin API, com senhas aleatórias quando a demo está desligada). `--force` trunca dados sociais mantendo catálogo — **não usar com usuários reais**.
 - **Auth em produção:** confirmação de e-mail obrigatória via Supabase Auth + SMTP próprio; templates com `token_hash` para `/api/auth/confirm`; senha mínima 10 e máxima 72 (bcrypt) com blocklist; recuperação/alteração de senha; logout global e encerramento de outras sessões; demo desligada automaticamente em produção e oculta no frontend.
 - **Avatares:** bucket público `avatars`, limite 2 MB, JPEG/PNG/WebP, validação de magic bytes no servidor, upload binário direto, remoção do anterior; campos `avatar_path`/`avatar_color`; fallback de iniciais com cor.
 - **Capas de álbum:** continuam na CDN Deezer (`cover_xl`), sem cópia no Storage (economia de cota/egress e direitos).
@@ -163,11 +170,13 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 
 ## Limitações
 
-- **Supabase real ainda não testado:** não há credenciais em `.env.local`/ambiente; Auth, Storage, pooler, e-mails e RLS foram validados com PGlite e provedor falso. Falta aplicar as migrations no projeto real, importar o catálogo, configurar SMTP/templates e validar o checklist pós-deploy de `DEPLOYMENT.md`.
-- **SMTP:** necessário configurar provedor próprio no Supabase; o SMTP embutido tem limite baixo e só entrega para membros do projeto.
+- **Supabase real testado e operacional (2026-12-23):** projeto `uruqmdpdavpmyxpqycbl` com migrations aplicadas, RLS ativa em todas as tabelas públicas e em `storage.objects`, bucket `avatars` público (2 MB, JPEG/PNG/WebP, 4 policies), catálogo importado (40 álbuns), seed social carregado e Auth Admin/Storage API funcionando. Validados localmente e em produção: login/logout, escrita autenticada com RLS, lista privada invisível para anônimos, avatar no Storage, parser de `timestamptz`.
+- **Pendências manuais no painel do Supabase:** confirmar **Site URL** (`https://sulco-three.vercel.app`), **Redirect URLs** (`https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`) e templates de e-mail com `token_hash` apontando para `/api/auth/confirm`. Os fluxos reais de cadastro/confirmação de e-mail e recuperação de senha ainda não foram testados ponta a ponta porque dependem de SMTP/inbox.
+- **SMTP:** configurar/confirmar provedor próprio no Supabase; o SMTP embutido tem limite baixo e só entrega para membros do projeto. As URLs/templates acima e o SMTP ficam no painel e não foram alterados pelo assistente (sem token de gerenciamento no ambiente).
+- **Deploy automático por Git:** a Vercel não está conectada ao repositório GitHub (`vercel git connect`); a produção foi publicada via `vercel --prod` a partir do diretório local. Commits locais `bffb6e2` e `f42c397` + documentação ainda não foram enviados ao `origin/main` (`6135a49`). Alterações de env na Vercel exigem novo deploy.
+- **Logout:** limpa o cookie e revoga o refresh token no Supabase; o access token JWT stateless já emitido continua válido até expirar se for reenviado manualmente. A URL pública de um avatar removido pode continuar em cache na CDN por um período, embora o objeto já tenha sido apagado do bucket.
 - **Planos gratuitos:** Vercel Hobby é para projetos pessoais/não comerciais; Supabase Free pode pausar após ~7 dias sem atividade, não inclui backups automáticos/PITR e tem ~500 MB de banco/~1 GB de Storage. Detalhes e upgrade em `DEPLOYMENT.md`.
 - **`seed-supabase --force`:** apaga todos os perfis e dados sociais (`TRUNCATE ... public.users CASCADE`), inclusive de usuários reais; usar somente em ambiente sem usuários reais.
-- **Arquivo de senha local:** `senha supabase.txt` não rastreado e não lido; mover segredos para `.env.local`/gerenciador de senhas e remover o arquivo.
 - **Spotify:** link do briefing é só a home; sem credenciais da Web API. `spotify_url`/`spotify_id` nulos em 40/40. Para analisar uma seleção Spotify real é preciso **link direto** de playlist/álbum/artista/perfil (e, para automação, credenciais oficiais).
 - **iTunes ausente** em 8 álbuns (`dark-side-of-the-moon`, `tim-maia-1973`, `tropicalia`, `homogenic`, `madvillainy`, `blonde`, `fetch-the-bolt-cutters`, `brat`).
 - **`catalog_number` nulo** em 7 (`fruto-proibido`, `to-pimp-a-butterfly`, `blonde`, `el-mal-querer`, `amarelo`, `de-primeira`, `brat`).
@@ -197,19 +206,22 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 | 2026-12-22 | Cabeçalhos de segurança ausentes nos estáticos da Vercel (SEC-007). | Headers/CSP adicionados em `vercel.json` e `server/app.mjs`; cache imutável para assets. |
 | 2026-12-22 | 2ª migração falhava no SQL Editor do Supabase com `must be owner of table objects` (SQLSTATE 42501) em `alter table storage.objects enable row level security`. | Removido o `ALTER TABLE` (o Supabase já habilita RLS em `storage.objects` por padrão e bloqueia alterações no schema `storage`); policies continuam sendo criadas. O bootstrap do PGlite passou a habilitar RLS em `storage.objects` para reproduzir o Supabase nos testes. |
 
-## Deploy na Vercel + Supabase (planejado/operacional)
+## Deploy na Vercel + Supabase (operacional desde 2026-12-23)
 
 - **Guia completo:** [`DEPLOYMENT.md`](DEPLOYMENT.md).
-- **Status da produção:** ainda no deploy antigo (SQLite efêmero em `/tmp`, commit `3060673`), onde cada cold start
-  recriava o banco com catálogo + seed e a conta `marina / sulco1234` sempre existia. Esse comportamento foi
-  **removido do código** da Fase 2: o novo `api/index.mjs` só usa PostgreSQL/Auth/Storage do Supabase.
-- **Checklist mínimo para publicar:** criar projeto Supabase, aplicar as duas migrations, configurar Site URL/
-  Redirect URLs/templates com `token_hash`/SMTP próprio, configurar `.env.local`, rodar
-  `npm run catalog:import:supabase` (e opcionalmente o seed em dev/preview), cadastrar variáveis na Vercel
-  (Production/Preview), fazer deploy e seguir a verificação pós-deploy (§6 do `DEPLOYMENT.md`).
-- **Variáveis:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`,
-  `SUPABASE_DB_SSL_STRICT`, `SUPABASE_DB_POOL_MAX`, `NODE_ENV`, `COOKIE_SECURE`, `SULCO_SITE_URL`,
-  `SULCO_ALLOWED_ORIGINS`, `SULCO_DISABLE_DEMO`, opcional `SULCO_DEMO_PASSWORD`. Nenhuma com prefixo `VITE_`.
+- **Status da produção:** `https://sulco-three.vercel.app` rodando o código BFF + PostgreSQL/Auth/Storage do
+  Supabase real (`uruqmdpdavpmyxpqycbl`), com 40 álbuns importados e seed social de 12 personas sintéticas.
+  A versão SQLite efêmera anterior (`3060673`) foi substituída.
+- **Variáveis na Vercel:** Production/Preview com `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` (sensitive), `SUPABASE_DB_URL` (sensitive), `SUPABASE_DB_SSL_STRICT=false`,
+  `SUPABASE_DB_POOL_MAX=3`, `COOKIE_SECURE=true`; Production também com `SULCO_SITE_URL` e
+  `SULCO_ALLOWED_ORIGINS` = `https://sulco-three.vercel.app`, e `SULCO_DISABLE_DEMO=true`. Nenhuma variável com
+  prefixo `VITE_`.
+- **Verificação:** `/api/auth/me` → `{user:null,demoEnabled:false,recovery:false}`; `/api/auth/demo` → 404;
+  `/api/albums` total 40; `/api/landing` com números do seed; login/cookie Secure/listas privadas/avatar/logout
+  testados em produção com conta temporária removida ao final; `npm test` 52/52.
+- **Pendências:** Site URL/Redirect URLs/templates/SMTP no painel Supabase; conectar o repositório Git à Vercel;
+  backup manual periódico e rotina de limpeza de `private.rate_limits`.
 
 ## Próximas tarefas
 
@@ -233,7 +245,7 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 
 ```bash
 npm install
-npm test                           # 50 testes (PGlite/RLS/API/seed/importação + catálogo legado)
+npm test                           # 52 testes (PGlite/RLS/API/seed/importação/parsers + catálogo legado)
 npx tsc --noEmit
 npm run build
 npm run catalog:validate

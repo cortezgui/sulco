@@ -10,6 +10,35 @@ gerenciador de senhas.
 > **nunca** devem ter prefixo `VITE_`, ir para o repositório ou ser colados em chats/issues.
 > O navegador só conversa com `/api/*` na mesma origem.
 
+## 0. Status verificado da integração (2026-12-23)
+
+- **Produção:** `https://sulco-three.vercel.app` (projeto Vercel `sulco`, org `cortez20`), publicada via
+  `vercel --prod` com build Vite + função serverless `api/index.mjs`.
+- **Supabase real:** projeto ref `uruqmdpdavpmyxpqycbl`, PostgreSQL pelo pooler transacional
+  `aws-2-us-east-1.pooler.supabase.com:6543` (usuário `postgres.uruqmdpdavpmyxpqycbl`), Auth e Storage ativos.
+  As duas migrations foram aplicadas; RLS ativa nas tabelas públicas e em `storage.objects`; bucket público
+  `avatars` (2 MB, JPEG/PNG/WebP, 4 policies). Catálogo com 40 álbuns e 506 faixas; seed social com 12 personas
+  sintéticas, 176 audições (57 resenhas), 70 favoritos, 53 “quero ouvir”, 12 listas (11 públicas + 1 privada),
+  53 follows, 399 curtidas em resenhas e 57 em listas. Em produção as contas do seed têm senhas aleatórias
+  (demo desligada; `POST /api/auth/demo` → 404).
+- **Variáveis na Vercel (Production e Preview):** `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` (sensitive), `SUPABASE_DB_URL` (sensitive), `SUPABASE_DB_SSL_STRICT=false`,
+  `SUPABASE_DB_POOL_MAX=3`, `COOKIE_SECURE=true`. Somente em Production: `SULCO_SITE_URL` e
+  `SULCO_ALLOWED_ORIGINS` iguais a `https://sulco-three.vercel.app`, e `SULCO_DISABLE_DEMO=true`.
+- **Verificado ao vivo:** `/api/health` 200; `/api/auth/me` → `{user:null,demoEnabled:false,recovery:false}`;
+  `/api/auth/demo` 404; `/api/albums` com `total: 40`; `/api/landing` com os números do seed; login por usuário
+  com cookie `HttpOnly; Secure; SameSite=Lax`; `PATCH /api/me`; criação de lista privada e de audição/resenha;
+  anônimo recebe 404 na lista privada; upload de avatar no Storage (200 e URL pública acessível), MIME inválido
+  rejeitado (400) e remoção limpa o bucket; logout limpa o cookie e revoga o refresh token no Supabase
+  (grant_type=refresh_token retorna 400). Usuário temporário e avatar foram removidos ao final.
+- **Pendências manuais no painel do Supabase (sem token de gerenciamento no ambiente):** conferir
+  **Authentication → URL Configuration** (Site URL `https://sulco-three.vercel.app`; Redirect URLs
+  `https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`), templates de
+  e-mail com `token_hash` apontando para `/api/auth/confirm` (§3.4) e SMTP próprio. Os fluxos reais de
+  cadastro, confirmação de e-mail e recuperação de senha só ficam completos depois disso.
+- **Deploy automático por Git:** o repositório ainda não está conectado ao projeto Vercel (`vercel git connect`);
+  até conectar, publique com `vercel --prod --yes` ou pelo painel.
+
 ## 1. Arquitetura
 
 ```
@@ -127,11 +156,14 @@ Em **Project Settings → API** (nomes podem variar levemente no painel):
   Transaction, porta **6543**), copie a URI:
 
 ```text
-postgresql://postgres.<PROJECT_REF>:<DB_PASSWORD>@aws-0-<REGION>.pooler.supabase.com:6543/postgres
+postgresql://postgres.<PROJECT_REF>:<DB_PASSWORD>@aws-<N>-<REGION>.pooler.supabase.com:6543/postgres
 ```
 
-→ `SUPABASE_DB_URL`. Se a senha do banco tiver caracteres especiais (`@`, `:`, `/`, `#`,
-`%`, `?`), faça URL-encode. Para `pg_dump`/restauração prefira a conexão direta ou de
+No projeto real (`uruqmdpdavpmyxpqycbl`), a URI copiada do painel usa
+`aws-2-us-east-1.pooler.supabase.com:6543` e usuário `postgres.uruqmdpdavpmyxpqycbl` — copie exatamente a
+**Connection string → Connection pooling** exibida no painel. Hosts `aws-0`/`aws-1` ou usuário sem o sufixo
+correto falham com `tenant/user not found`. → `SUPABASE_DB_URL`. Se a senha do banco tiver caracteres especiais
+(`@`, `:`, `/`, `#`, `%`, `?`), faça URL-encode. Para `pg_dump`/restauração prefira a conexão direta ou de
 sessão (porta 5432) — veja a seção de backup.
 
 > **Nunca** use a `service_role` no frontend, em variáveis `VITE_*` ou em repositório.
@@ -252,10 +284,13 @@ SULCO_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 SUPABASE_URL=https://<PROJECT_REF>.supabase.co
 SUPABASE_ANON_KEY=<ANON_KEY>
 SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE_KEY>
-SUPABASE_DB_URL=postgresql://postgres.<PROJECT_REF>:<DB_PASSWORD>@aws-0-<REGION>.pooler.supabase.com:6543/postgres
+SUPABASE_DB_URL=postgresql://postgres.<PROJECT_REF>:<DB_PASSWORD>@aws-<N>-<REGION>.pooler.supabase.com:6543/postgres
 SUPABASE_DB_SSL_STRICT=false
 SUPABASE_DB_POOL_MAX=3
 ```
+
+No projeto real, `SUPABASE_DB_URL` usa `aws-2-us-east-1.pooler.supabase.com:6543` e
+`postgres.uruqmdpdavpmyxpqycbl` (copie a URI exata de Connection pooling no painel).
 
 - No PowerShell 5.1, edite o arquivo em um editor (não use `echo`/histórico para colar
   segredos). `server/env.mjs` carrega `.env.local`/`.env` automaticamente em Node local e
@@ -333,8 +368,10 @@ npm run seed:social:supabase -- --allow-production
     `server/app.mjs` (`securityHeaders`).
 - **cache imutável** (`Cache-Control: public, max-age=31536000, immutable`) para
   `/assets/(.*)`;
-- **função** `api/index.mjs`: `includeFiles` com `data/albums.json`,
-  `data/catalog-report.json`, `database/schema.sql` e `maxDuration: 30`;
+- **função** `api/index.mjs`: `includeFiles` em um único padrão glob
+  `"{data/albums.json,data/catalog-report.json,database/schema.sql}"` e `maxDuration: 30`. O schema atual da
+  Vercel (CLI 69.7) exige string em `includeFiles`; um array faz o deploy falhar com
+  `functions['api/index.mjs'].includeFiles should be string`;
 - o Express (`server/app.mjs`) também envia os mesmos headers de segurança e
   `Cache-Control: no-store` em `/api/*`, além de `sameOriginGuard` anti-CSRF em mutações
   (Origin do mesmo host ou de `SULCO_ALLOWED_ORIGINS`).
@@ -352,7 +389,7 @@ Nunca use prefixo `VITE_` em segredos.
 | `SUPABASE_URL` | `https://<PROJECT_REF>.supabase.co` | URL do projeto de preview (ou o mesmo, com cuidado) | URL do projeto de produção | Obrigatória |
 | `SUPABASE_ANON_KEY` | `<ANON_KEY>` | chave do projeto de preview | chave do projeto de produção | Usada só no backend |
 | `SUPABASE_SERVICE_ROLE_KEY` | `<SERVICE_ROLE_KEY>` | chave do projeto de preview | chave do projeto de produção | **Secreta**; marque como sensitive na Vercel |
-| `SUPABASE_DB_URL` | URI do pooler `:6543` | URI do pooler de preview | URI do pooler de produção | **Secreta**; pooler de transação |
+| `SUPABASE_DB_URL` | URI do pooler `:6543` (`aws-2-us-east-1...` no projeto real) | URI do pooler de preview | URI do pooler de produção | **Secreta**; pooler de transação, usuário `postgres.<PROJECT_REF>` |
 | `SUPABASE_DB_SSL_STRICT` | `false` | `false` (ou `true` se suportado) | `false` (ou `true` após validar CA) | TLS do `pg` |
 | `SUPABASE_DB_POOL_MAX` | `3` | `3` | `3` | Baixo no Free |
 | `NODE_ENV` | `development` | `production` | `production` | Em produção desliga cookies inseguros e a demo |
@@ -367,9 +404,10 @@ Nunca use prefixo `VITE_` em segredos.
   escrevem no banco de produção e que a demo fica ligada em `VERCEL_ENV=preview` a menos
   que `SULCO_DISABLE_DEMO=true`. Ajuste `SULCO_SITE_URL` e Redirect URLs para o domínio de
   preview (wildcard `https://*-<TIME>.vercel.app/**`).
-- **CLI:** `vercel env add NOME production` (e `preview`) solicita o valor de forma
-  interativa; para valores sensíveis prefira o painel da Vercel. Nunca cole segredos em
-  comandos com histórico compartilhado.
+- **CLI:** `vercel env add NOME --environment production --sensitive --yes` (valor por stdin) ou
+  `vercel env add NOME production` (interativo); para valores sensíveis prefira o painel da Vercel. Nunca cole
+  segredos em comandos com histórico compartilhado. No projeto real `sulco`, as variáveis da tabela já estão
+  cadastradas em Production/Preview; após alterar qualquer uma, é necessário novo deploy (`vercel --prod --yes`).
 
 ### 5.3. Publicar
 
@@ -387,9 +425,9 @@ Nunca use prefixo `VITE_` em segredos.
 ```bash
 vercel whoami          # confirme a conta correta
 vercel link            # vincule a pasta ao projeto
-vercel env add SUPABASE_URL production
-# ... repita para as demais variáveis (ou configure no painel)
-vercel deploy --prod
+vercel env add SUPABASE_URL --environment production --no-sensitive --yes
+# ... repita para as demais variáveis (ou configure no painel); use --sensitive para segredos
+vercel --prod --yes
 ```
 
 O domínio padrão será `https://<PROJECT>.vercel.app`; anote-o e use-o como `<DOMINIO>`
@@ -653,6 +691,11 @@ usuários.
 | Demo aparece em Preview | `VERCEL_ENV=preview` não desliga a demo automaticamente | Defina `SULCO_DISABLE_DEMO=true` no Preview. |
 | `.env.local` não carregado em script | Rodando fora da raiz ou variável já definida no ambiente | Rode via `npm run ...` na raiz; `server/env.mjs` não sobrescreve variáveis já presentes e não roda quando `VERCEL` está definido. |
 | CSP bloqueia nova imagem/script | Recurso externo não listado | Ajuste a CSP em `vercel.json` **e** `server/app.mjs`; evite `unsafe-inline` em scripts. |
+| Deploy falha com `functions['api/index.mjs'].includeFiles should be string` | `includeFiles` em array no `vercel.json` | Use um único glob string: `"{data/albums.json,data/catalog-report.json,database/schema.sql}"`. |
+| `tenant/user not found` ou `password authentication failed` no banco | Host/usuário do pooler incorretos (ex.: `aws-0` em vez de `aws-2`) ou senha sem URL-encode | Copie a URI exata de Connection pooling no painel: `aws-2-us-east-1.pooler.supabase.com:6543`, usuário `postgres.<PROJECT_REF>`. |
+| `RangeError: Invalid time value` ao ler `verified_at` / reimportar catálogo | Parser `timestamptz` não aceitava offset `+00` devolvido pelo PostgreSQL | Corrigido em `server/db.mjs` (normaliza `+00` → `+00:00`); regressão em `tests/db-parsers.test.mjs`. |
+| `npm start` falha com erro de sintaxe em `server/index.mjs` | Importava `ROOT` inexistente de `paths.mjs` | Corrigido para `import './paths.mjs';` (apenas garante o carregamento do ambiente). |
+| Latência alta em `/api/albums`, `/api/landing`, `/api/users/:username` | Consultas N+1 (uma ida ao banco por álbum/lista/usuário) multiplicadas pela latência do pooler | `server/helpers.mjs` e `server/api.mjs` passaram a usar consultas em lote (`getAlbumSummaries`, `getListSummaries`, `getEntriesByIds`, `getUserCards`); `/api/albums` local caiu de ~23,7 s para ~0,9–1,5 s e em produção responde em ~0,2–0,4 s. |
 
 ## 11. Checklist de segurança antes de abrir para usuários reais
 
@@ -684,8 +727,8 @@ npx tsc --noEmit                    # checagem de tipos
 npm run catalog:report:supabase
 
 # Vercel (se usar CLI)
-vercel env add <NOME> production    # interativo; prefira o painel para segredos
-vercel deploy --prod
+vercel env add <NOME> --environment production --sensitive --yes  # valor por stdin/painel
+vercel --prod --yes
 ```
 
 Documentos relacionados: [`README.md`](README.md), [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md),

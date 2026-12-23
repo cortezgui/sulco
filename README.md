@@ -5,10 +5,10 @@ registre audições com estrelas e resenhas, monte listas, favorite álbuns, sig
 de amigos e veja suas estatísticas. Inspirada em padrões funcionais de produto do Letterboxd e do Backloggd, mas
 com identidade visual própria e foco em música brasileira e internacional em português do Brasil.
 
-> **Estado:** funcional (frontend + API BFF + PostgreSQL/Supabase com RLS + pipeline de catálogo + testes + documentação).
-> Catálogo curado com **40 álbuns**, **506 faixas**, **32,6 h** de música; **12 escolhas editoriais**;
-> **50 testes** automatizados; nenhum dado de catálogo inventado. Deploy em produção: Vercel + Supabase
-> (guia completo em [`DEPLOYMENT.md`](DEPLOYMENT.md)).
+> **Estado:** funcional em produção (frontend + API BFF + PostgreSQL/Supabase com RLS + pipeline de catálogo +
+> testes + documentação). Catálogo curado com **40 álbuns**, **506 faixas**, **32,6 h** de música; **12 escolhas
+> editoriais**; **52 testes** automatizados; nenhum dado de catálogo inventado. Produção:
+> `https://sulco-three.vercel.app` (Vercel + Supabase; guia completo em [`DEPLOYMENT.md`](DEPLOYMENT.md)).
 
 ## Funcionalidades
 
@@ -56,7 +56,7 @@ com identidade visual própria e foco em música brasileira e internacional em p
 | Banco e Storage | PostgreSQL do Supabase com **RLS em todas as tabelas públicas** · Storage público `avatars` (2 MB, JPEG/PNG/WebP, pasta por usuário) |
 | Dados | `data/albums.json` + snapshots brutos em `data/raw/*.json` (Deezer, iTunes, MusicBrainz) |
 | Deploy | Vercel Hobby (estáticos + função serverless `api/index.mjs`) + Supabase Free |
-| Testes | `node:test` (50 testes: RLS/storage/rate limit/API/avatar/seed em PGlite + catálogo/importação legados) |
+| Testes | `node:test` (52 testes: RLS/storage/rate limit/API/avatar/seed em PGlite + parsers PostgreSQL + catálogo/importação legados) |
 | Dev | `concurrently` (API + Vite com proxy) |
 
 ## Como rodar
@@ -97,7 +97,7 @@ npm run build && npm start      # produção local: build do frontend + Express 
 | `npm run catalog:report` | (Legado SQLite) regenera `data/catalog-report.json` sem tocar no banco |
 | `npm run catalog:import` | (Legado SQLite) importa/atualiza o catálogo no SQLite (idempotente) |
 | `npm run catalog:fetch` | Sincroniza via APIs públicas autorizadas respeitando precedência (`-- --slug=blue --dry-run` para testar) |
-| `npm test` | Roda os 50 testes (`node --test tests/*.test.mjs`) |
+| `npm test` | Roda os 52 testes (`node --test tests/*.test.mjs`) |
 
 ## Deploy na Vercel + Supabase (planos gratuitos)
 
@@ -110,17 +110,22 @@ solução de problemas — está em [`DEPLOYMENT.md`](DEPLOYMENT.md).
 | Arquivo | Papel |
 |---|---|
 | `DEPLOYMENT.md` | Passo a passo operacional de provisionamento e publicação. |
-| `vercel.json` | Build Vite → `dist/`; `/api/*` → função `api/index.mjs`; fallback SPA; headers de segurança/CSP; cache imutável de assets; `includeFiles` de `data/albums.json`, `data/catalog-report.json`, `database/schema.sql`; `maxDuration: 30s`. |
+| `vercel.json` | Build Vite → `dist/`; `/api/*` → função `api/index.mjs`; fallback SPA; headers de segurança/CSP; cache imutável de assets; `includeFiles` em glob único (`"{data/albums.json,data/catalog-report.json,database/schema.sql}"`); `maxDuration: 30s`. |
 | `api/index.mjs` | Entrypoint serverless: apenas API (Supabase Auth/PostgreSQL/Storage), sem SQLite/seed em cold start. |
 | `supabase/migrations/` | Schema PostgreSQL, RLS, policies, bucket/policies de Storage e rate limiting. |
 | `server/supabase.mjs`, `server/auth.mjs` | BFF de autenticação/Storage com cookie `HttpOnly` e refresh no servidor. |
 | `server/app.mjs` | `createApp()` compartilhado entre servidor local e função serverless, com CSP/headers/CSRF. |
 
+**Em produção (`https://sulco-three.vercel.app`, verificada em 2026-12-23):** projeto Vercel `sulco` com as
+variáveis do Supabase real (`uruqmdpdavpmyxpqycbl`, pooler `aws-2-us-east-1.pooler.supabase.com:6543`), catálogo de
+40 álbuns e seed social de 12 personas sintéticas; login por cookie `HttpOnly; Secure; SameSite=Lax`, listas privadas
+inacessíveis a anônimos, avatar no Storage e logout com revogação do refresh token validados ao vivo.
+
 ```bash
 # resumo (detalhes e ordem exata em DEPLOYMENT.md)
 npm run catalog:import:supabase   # com .env.local apontando para o Supabase
-vercel env add SUPABASE_URL production   # e as demais variáveis (prefira o painel para segredos)
-vercel deploy --prod
+vercel env add SUPABASE_URL --environment production --sensitive --yes   # e as demais (prefira o painel)
+vercel --prod --yes
 ```
 
 - Em produção a demo é desligada automaticamente e os dados persistem no PostgreSQL do Supabase.
@@ -133,8 +138,8 @@ vercel deploy --prod
   usa username `lua`). Em dev/preview com o seed Supabase, a senha é `SULCO_DEMO_PASSWORD` (padrão `sulco1234`).
   Em produção a demo fica desligada e o seed, quando usado com `--allow-production`, gera senhas aleatórias.
 - **Dados sociais de demonstração** (gerados por `scripts/seed-social.mjs` / `scripts/seed-supabase.mjs`): 176 audições
-  (57 resenhas), 70 favoritos, 53 “quero ouvir”, 12 listas (11 públicas + 1 privada da marina), 58 follows,
-  438 curtidas em resenhas, 57 curtidas em listas. **São sintéticos** e ficam em tabelas separadas do catálogo externo.
+  (57 resenhas), 70 favoritos, 53 “quero ouvir”, 12 listas (11 públicas + 1 privada da marina), 53 follows,
+  399 curtidas em resenhas, 57 curtidas em listas. **São sintéticos** e ficam em tabelas separadas do catálogo externo.
 - **Catálogo externo:** 40 álbuns reais e verificáveis, 506 faixas, 51 gêneros, 12 escolhas editoriais.
   Tudo importado de fontes públicas registradas em `data/raw/` (consultadas em 2026-12-21) e documentado em
   [`docs/RELATORIO_CATALOGO.md`](docs/RELATORIO_CATALOGO.md).
@@ -234,7 +239,7 @@ DEPLOYMENT.md              # guia de deploy Vercel + Supabase (Auth, RLS, Storag
 ## Testes
 
 ```bash
-npm test                  # 50 testes (PGlite/RLS/API/seed/importação + catálogo legado)
+npm test                  # 52 testes (PGlite/RLS/API/seed/importação/parsers + catálogo legado)
 npm run catalog:validate  # validação extra do arquivo final
 ```
 
@@ -248,6 +253,7 @@ npm run catalog:validate  # validação extra do arquivo final
 - `tests/import-pg.test.mjs` — importação PostgreSQL com fixtures e **catálogo real de 40 álbuns** + idempotência.
 - `tests/seed-pg.test.mjs` — seed social de 12 personas, idempotência/`--force`, recusa de produção sem
   `--allow-production`, desabilitação do login demo e exigência de catálogo importado.
+- `tests/db-parsers.test.mjs` — regressão dos parsers `timestamptz` (offset `+00`) e `timestamp` do `pg`.
 - `tests/catalog.test.mjs` — validação de campos/tipos/URLs/datas, ordem e duração das faixas, coerência
   `spotify_url` × `spotify_id`, duplicatas por ID externo e por título/artista/ano, `mergeAlbum` (campos manuais
   protegidos, `overrideManual`, nulos não apagam confirmados), relatório.

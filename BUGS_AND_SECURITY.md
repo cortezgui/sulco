@@ -33,6 +33,10 @@
 | SEC-009 | Variável global `currentViewerId` compartilhada entre requisições | Vulnerabilidades de segurança | P1 | ALTA | CORRIGIDO |
 | SEC-010 | Frontend exigia senha mínima 8, backend 10 | Vulnerabilidades de segurança | P3 | BAIXA | CORRIGIDO |
 | SEC-011 | Tela de redefinição aceitava sessão comum sem flag de recuperação | Vulnerabilidades de segurança | P3 | BAIXA | CORRIGIDO |
+| FUN-002 | `npm start` quebrava por import inválido em `server/index.mjs` | Bugs funcionais | P1 | ALTA | CORRIGIDO |
+| FUN-003 | `includeFiles` em array quebrava o deploy na Vercel | Bugs funcionais | P1 | ALTA | CORRIGIDO |
+| PERF-001 | Consultas N+1 deixavam a API lenta sobre o pooler do Supabase | Problemas de desempenho | P2 | MÉDIA | CORRIGIDO |
+| DB-001 | Parser de `timestamptz` rejeitava offset `+00` do PostgreSQL | Problemas de banco de dados | P1 | ALTA | CORRIGIDO |
 
 ---
 
@@ -51,6 +55,35 @@
 - **Impacto:** API de catálogo indisponível (500) na primeira execução com o Node 22+.
 - **Solução aplicada:** aspas trocadas por literais com aspas simples (`'9999-99-99'`).
 - **Testes realizados:** smoke test da API (todos os endpoints de catálogo 200) e `npm test` 27/27.
+- **Estado atual:** CORRIGIDO
+
+### FUN-002 — `npm start` quebrava por import inválido em `server/index.mjs`
+
+- **Data de identificação:** 2026-12-23
+- **Categoria:** Bugs funcionais · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `server/index.mjs` importava `{ ROOT: _ROOT }` de `./paths.mjs`, mas `paths.mjs` não exporta `ROOT`.
+  O servidor local (`npm start`) falhava com `SyntaxError` antes de subir a API.
+- **Localização:** `server/index.mjs`
+- **Impacto:** impossibilidade de rodar a API localmente para testes e desenvolvimento.
+- **Solução aplicada:** import inválido removido e substituído por `import './paths.mjs';` (apenas garante o
+  carregamento do ambiente).
+- **Testes realizados:** `npm start` sobe o servidor na porta 8787; smoke local de `/api/health`, catálogo, landing,
+  listas, perfis, buscas, comunidade e transparência; suíte atual `npm test` 52/52.
+- **Estado atual:** CORRIGIDO
+
+### FUN-003 — `includeFiles` em array quebrava o deploy na Vercel
+
+- **Data de identificação:** 2026-12-23
+- **Categoria:** Bugs funcionais · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `vercel.json` declarava `functions["api/index.mjs"].includeFiles` como array; o schema da Vercel
+  (CLI 69.7) exige uma string glob e o deploy falhava com
+  `functions['api/index.mjs'].includeFiles should be string`.
+- **Localização:** `vercel.json`
+- **Impacto:** deploy de produção bloqueado.
+- **Solução aplicada:** `includeFiles` alterado para o único glob
+  `"{data/albums.json,data/catalog-report.json,database/schema.sql}"`.
+- **Testes realizados:** `vercel --prod --yes` concluído; produção `https://sulco-three.vercel.app` validada ao vivo
+  (frontend, `/api/health`, `/api/albums`, `/api/landing`, login/logout, Storage).
 - **Estado atual:** CORRIGIDO
 
 ---
@@ -110,7 +143,7 @@ do catálogo, que são públicos por design.
 - **Localização:** `server/api.mjs`
 - **Impacto:** força bruta de senhas e criação abusiva de contas.
 - **Solução aplicada:** limite em memória por IP+login (10 falhas/10 min) e por IP no cadastro (5/hora) na Fase 1. Na Fase 2, o limitador em memória (que era por réplica no serverless) foi substituído por contador **atômico no PostgreSQL** (`private.rate_limits` + `private.hit_rate_limit(key, limite, janela)` com `security definer` e schema `private` inacessível a `anon`/`authenticated`); o cookie/sessão também usa `trust proxy` na Vercel para identificar o IP do cliente. Limites aplicados: login 10/10 min por IP+login (limpo em sucesso), cadastro 5/h por IP, recuperação 5/h por IP + 3/15 min por e-mail, reenvio 5/h por IP + 3/15 min por e-mail, troca de senha 10/h por usuário. O Supabase Auth mantém seus próprios limites como segunda camada.
-- **Testes realizados:** `tests/rls.test.mjs` (atomicidade/isolamento do schema `private`) e `tests/security.test.mjs` (duas instâncias do servidor compartilham o limite de login; 11ª tentativa retorna 429 com `Retry-After`; limpeza permite nova tentativa). `npm test` 50/50.
+- **Testes realizados:** `tests/rls.test.mjs` (atomicidade/isolamento do schema `private`) e `tests/security.test.mjs` (duas instâncias do servidor compartilham o limite de login; 11ª tentativa retorna 429 com `Retry-After`; limpeza permite nova tentativa). `npm test` 52/52.
 - **Estado atual:** CORRIGIDO
 
 ### SEC-005 — Listas privadas vazavam no feed e em resumos
@@ -121,7 +154,7 @@ do catálogo, que são públicos por design.
 - **Localização:** `server/helpers.mjs` (`getFeedItems`, `getListSummary`)
 - **Impacto:** vazamento de dados marcados como privados.
 - **Solução aplicada:** (1) na Fase 1, `getFeedItems` passou a descartar atividades cujo `list_id` aponte para lista inexistente ou privada de outro usuário e `getListSummary` retorna `null` para lista privada quando o visualizador não é o dono; (2) na migração para Supabase/PostgreSQL, RLS em `public.lists` (`is_public or user_id = auth.uid()`), em `public.list_items` (via `exists` na lista visível) e em `public.activities` (atividade de lista privada visível só ao dono) repete a regra no banco (defesa em profundidade); (3) atividades de lista privada não são mais criadas, e ao tornar uma lista privada a atividade `listed` correspondente é removida; (4) o seed social só gera atividade para listas públicas e o teste de RLS garante que terceiros/anônimos não leem listas/itens/atividades privadas.
-- **Testes realizados:** `tests/security.test.mjs` (feed de terceiro omite a lista privada, feed do dono exibe; `GET /api/lists/:id` privada retorna 404 para terceiro; `getListSummary` nulo para não dono) e `tests/rls.test.mjs` (RLS de listas, itens e atividades com PGlite); `npm test` 50/50.
+- **Testes realizados:** `tests/security.test.mjs` (feed de terceiro omite a lista privada, feed do dono exibe; `GET /api/lists/:id` privada retorna 404 para terceiro; `getListSummary` nulo para não dono) e `tests/rls.test.mjs` (RLS de listas, itens e atividades com PGlite); `npm test` 52/52.
 - **Estado atual:** CORRIGIDO
 
 ### SEC-006 — Login demo exposto em produção
@@ -132,7 +165,7 @@ do catálogo, que são públicos por design.
 - **Localização:** `server/api.mjs`, `src/pages/LoginPage.tsx`
 - **Impacto:** qualquer visitante podia assumir a conta demo em produção; com RLS, a demo continuaria compartilhando uma única conta pública.
 - **Solução aplicada:** na Fase 1, flag `SULCO_DISABLE_DEMO=true` bloqueou `POST /api/auth/demo` com 404; na Fase 2 (Supabase), `isDemoDisabled()` também desliga a demo automaticamente quando `NODE_ENV=production` ou `VERCEL_ENV=production`, o frontend oculta o bloco demo quando `/api/auth/me` retorna `demoEnabled: false`, o seed social em produção exige `--allow-production` e, com a demo desligada, cria as contas sintéticas com **senhas aleatórias** (sem possibilidade de login) em vez de `sulco1234`. A senha demo em dev/preview pode ser definida por `SULCO_DEMO_PASSWORD`.
-- **Testes realizados:** `tests/security.test.mjs` (com flag ativa, `POST /api/auth/demo` retorna 404; `/api/auth/me` reflete `demoEnabled`) e `tests/seed-pg.test.mjs` (seed recusa produção sem `--allow-production`; em produção desabilita login demo e grava `demo_account=disabled`). `npm test` 50/50.
+- **Testes realizados:** `tests/security.test.mjs` (com flag ativa, `POST /api/auth/demo` retorna 404; `/api/auth/me` reflete `demoEnabled`) e `tests/seed-pg.test.mjs` (seed recusa produção sem `--allow-production`; em produção desabilita login demo e grava `demo_account=disabled`). `npm test` 52/52.
 - **Estado atual:** CORRIGIDO (produção desliga automaticamente; `SULCO_DISABLE_DEMO=true` é recomendado também em Preview)
 
 ### SEC-007 — Cabeçalhos de segurança ausentes no frontend Vercel
@@ -187,7 +220,7 @@ do catálogo, que são públicos por design.
 - **Localização:** `server/api.mjs` (`GET /api/auth/me`, `POST /api/auth/reset-password`), `src/context/AuthContext.tsx`, `src/pages/ResetPasswordPage.tsx`
 - **Impacto:** UX confusa e tentativa desnecessária de mutação; sem bypass de autorização (o backend já bloqueava).
 - **Solução aplicada:** `GET /api/auth/me` passou a informar `recovery` (sessão de recuperação via `rc`/`amr`); o `AuthContext` expõe o campo e `ResetPasswordPage` mostra a tela de link inválido quando não há sessão de recuperação (inclusive para usuário logado em sessão comum). O backend continua validando a flag em `/auth/reset-password`.
-- **Testes realizados:** `tests/security.test.mjs` valida `recovery: true` na sessão de recuperação e `recovery: false` após login normal; `npx tsc --noEmit` e `npm run build` ok; `npm test` 50/50.
+- **Testes realizados:** `tests/security.test.mjs` valida `recovery: true` na sessão de recuperação e `recovery: false` após login normal; `npx tsc --noEmit` e `npm run build` ok; `npm test` 52/52.
 - **Estado atual:** CORRIGIDO
 
 ---
@@ -212,13 +245,42 @@ do catálogo, que são públicos por design.
 
 ## Problemas de desempenho
 
-*(nenhum registrado até 2026-12-22; auditoria em andamento)*
+### PERF-001 — Consultas N+1 deixavam a API lenta sobre o pooler do Supabase
+
+- **Data de identificação:** 2026-12-23
+- **Categoria:** Problemas de desempenho · **Prioridade:** P2 · **Gravidade:** MÉDIA
+- **Descrição:** endpoints de catálogo, landing, listas e perfis executavam uma consulta por álbum/lista/usuário
+  para montar notas, faixas, contagens e cartões. Com o RTT do pooler do Supabase (`aws-2-us-east-1:6543`), cada
+  consulta adicional multiplicava a latência.
+- **Localização:** `server/helpers.mjs`, `server/api.mjs`
+- **Impacto:** `/api/albums` chegava a ~23,7 s em ambiente local; risco de timeout na função serverless
+  (`maxDuration: 30`) e de cold start lento para usuários reais.
+- **Solução aplicada:** consultas agrupadas em lote com `LATERAL`/`jsonb_agg` e funções dedicadas
+  (`getAlbumSummaries`, `getAlbumSummariesByIds`, `getEntriesByIds`, `getListSummaries`, `getUserCards`).
+- **Testes realizados:** medição local após otimização: `/api/albums` caiu para ~0,86–1,47 s, `/api/landing` ~2,3 s e
+  `/api/users/marina` ~4,0 s (RTT até o pooler); em produção `/api/albums` ~0,39 s e `/api/landing` ~0,23 s. Smoke
+  local e produção (albums, detalhe, artista, landing, listas, perfil, busca, comunidade, transparência) e
+  `npm test` 52/52.
+- **Estado atual:** CORRIGIDO
 
 ---
 
 ## Problemas de banco de dados
 
-*(nenhum registrado até 2026-12-22; auditoria em andamento)*
+### DB-001 — Parser de `timestamptz` rejeitava offset `+00` do PostgreSQL
+
+- **Data de identificação:** 2026-12-23
+- **Categoria:** Problemas de banco de dados · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** o PostgreSQL retorna `timestamptz` (OID 1184) com offset `+00` (sem `:00`); o parser padrão do `pg`
+  não normaliza esse formato antes de `new Date()`, causando `RangeError: Invalid time value` ao ler colunas como
+  `verified_at` e ao reimportar o catálogo.
+- **Localização:** `server/db.mjs`
+- **Impacto:** falha na importação idempotente do catálogo e em consultas que leem timestamps com timezone.
+- **Solução aplicada:** parser customizado do OID 1184 registrado no `pg` normaliza `+00` para `+00:00` (e
+  variantes de offset) antes de converter para `Date`.
+- **Testes realizados:** `tests/db-parsers.test.mjs` cobre `timestamptz`/`timestamp` com offsets; reimportação do
+  catálogo no Supabase real: `Inseridos: 0 · Atualizados: 0 · Sem alteração: 40`; `npm test` 52/52.
+- **Estado atual:** CORRIGIDO
 
 ---
 

@@ -3,6 +3,31 @@
 Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato segue, de modo simplificado,
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2026-12-23] — Supabase real + Vercel integrados em produção
+
+### Adicionado
+
+- **Projeto Supabase real:** `uruqmdpdavpmyxpqycbl` com as duas migrations aplicadas (schema `private`, tabelas públicas com RLS, bucket público `avatars` com 4 policies, trigger de perfil e rate limiting). Conexão validada pelo pooler transacional `aws-2-us-east-1.pooler.supabase.com:6543` com usuário `postgres.uruqmdpdavpmyxpqycbl` (os hosts `aws-0`/`aws-1` e o usuário sem o sufixo do ref falham com `tenant/user not found`).
+- **Catálogo e seed no Supabase real:** importação idempotente dos 40 álbuns (506 faixas) e seed social em modo de produção (`--allow-production`): 12 personas sintéticas com senhas aleatórias, 176 audições (57 resenhas), 70 favoritos, 53 “quero ouvir”, 12 listas (78 itens; 11 públicas + 1 privada), 53 follows, 399 curtidas em resenhas e 57 em listas. `POST /api/auth/demo` retorna 404 (demo desligada).
+- **Variáveis na Vercel:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (sensitive), `SUPABASE_DB_URL` (sensitive), `SUPABASE_DB_SSL_STRICT`, `SUPABASE_DB_POOL_MAX` em Production/Preview; `SULCO_SITE_URL`, `SULCO_ALLOWED_ORIGINS` e `SULCO_DISABLE_DEMO=true` em Production; `COOKIE_SECURE=true` em Production/Preview.
+- **Deploy de produção:** `https://sulco-three.vercel.app` publicado via `vercel --prod` com o código BFF + Supabase.
+- **Testes:** `tests/db-parsers.test.mjs` cobrindo parsers `timestamptz` (offset `+00`) e `timestamp`; suíte com **52/52** testes.
+- **E2E real (local e produção):** login por usuário, cookie `HttpOnly; Secure; SameSite=Lax`, `/api/auth/me`, `PATCH /api/me`, criação de lista privada e item, audição/resenha, upload/remoção de avatar no Storage, MIME inválido rejeitado, 404 anônimo em lista privada, logout limpando o cookie e revogando o refresh token (400 no Supabase). Usuários temporários e objetos removidos; seed intacto (12 perfis, 176 audições, 57 resenhas, 12 listas).
+
+### Corrigido
+
+- `server/db.mjs`: parser de `timestamptz` (OID 1184) agora normaliza offset `+00` para `+00:00` antes de `new Date()`, evitando `RangeError: Invalid time value` ao reler `verified_at` e ao reimportar o catálogo.
+- `server/index.mjs`: removido import inválido `{ ROOT: _ROOT }` de `paths.mjs` (causava erro de sintaxe em `npm start`); substituído por `import './paths.mjs';`.
+- `server/helpers.mjs` + `server/api.mjs`: consultas aos álbuns, listas, usuários e diário foram agrupadas em lote (`getAlbumSummaries`, `getAlbumSummariesByIds`, `getListSummaries`, `getEntriesByIds`, `getUserCards`), eliminando consultas N+1; `/api/albums` local caiu de ~23,7 s para ~0,9–1,5 s e em produção responde em ~0,2–0,4 s.
+- `vercel.json`: `includeFiles` passou de array para um único glob string (`"{data/albums.json,data/catalog-report.json,database/schema.sql}"`), exigido pelo schema da Vercel (CLI 69.7); antes o deploy falhava com `functions['api/index.mjs'].includeFiles should be string`.
+
+### Pendências e limitações
+
+- **Painel do Supabase:** confirmar Site URL/Redirect URLs (`https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`), templates de e-mail com `token_hash` para `/api/auth/confirm` e SMTP próprio; os fluxos reais de cadastro/confirmação/recuperação ainda não foram testados ponta a ponta.
+- **Deploy automático por Git:** o projeto Vercel não está conectado ao repositório (`vercel git connect`); publicar via CLI/painel até conectar.
+- **Logout e JWT:** o logout limpa o cookie e revoga o refresh token, mas o access token JWT já emitido continua válido até expirar se for reenviado manualmente (comportamento stateless do Supabase Auth).
+- **Cache de CDN:** a URL pública de um avatar removido pode continuar retornando 200 por algum tempo devido ao cache da CDN; o objeto já foi removido do bucket.
+
 ## [2026-12-22] — Migração para Vercel + Supabase (Auth, PostgreSQL, RLS e Storage)
 
 ### Adicionado
@@ -36,12 +61,12 @@ Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato 
 
 ### Observações e limitações desta entrega
 
-- **Não publicado:** commit local apenas; sem push ao GitHub e sem deploy na Vercel. A produção atual ainda roda a versão anterior em SQLite efêmero.
-- **Sem credenciais Supabase no ambiente:** migrations, RLS, Auth/Storage e seed foram validados com PGlite/provedor falso; falta aplicar no projeto Supabase real, configurar SMTP/templates e validar com contas reais seguindo `DEPLOYMENT.md`.
+- **Não publicado (naquele momento; superado em 2026-12-23):** commit local apenas; sem push ao GitHub e sem deploy na Vercel. A produção naquele momento ainda rodava a versão anterior em SQLite efêmero; a integração real com Supabase e o deploy ocorreram em 2026-12-23 (seção acima).
+- **Integração real (superada em 2026-12-23):** quando desta entrega, migrations, RLS, Auth/Storage e seed haviam sido validados apenas com PGlite/provedor falso; em 2026-12-23 foram aplicados no projeto Supabase real e validados em produção (seção acima). SMTP/templates e URLs de Auth seguem como pendência manual no painel.
 - **SMTP próprio é obrigatório em produção** (o SMTP embutido do Supabase tem limite baixo).
 - `seed:social:supabase -- --force` trunca todos os perfis/dados sociais (incluindo usuários reais); usar somente sem usuários reais.
 - Planos gratuitos têm limites (Vercel Hobby não comercial; Supabase Free com pausa por inatividade e sem backup automático/PITR); caminhos de upgrade, backup e recuperação em `DEPLOYMENT.md`.
-- Nenhum segredo foi lido ou impresso nesta fase; `.env.local` contém apenas `VERCEL_OIDC_TOKEN` até o usuário configurar as chaves.
+- Nenhum segredo foi lido ou impresso nesta fase; naquele momento `.env.local` continha apenas `VERCEL_OIDC_TOKEN` (as chaves do Supabase foram configuradas depois, em 2026-12-23).
 
 ## [2026-12-21] — Deploy na Vercel (plano gratuito / Hobby)
 
