@@ -1,4 +1,4 @@
-import { ROOT: _ROOT } from './paths.mjs';
+import './paths.mjs';
 import { createApp } from './app.mjs';
 import { isDatabaseConfigured, pingDatabase, closePool } from './db.mjs';
 

@@ -17,7 +17,18 @@ pg.types.setTypeParser(20, (value) => Number.parseInt(value, 10));
 pg.types.setTypeParser(1700, (value) => Number.parseFloat(value));
 pg.types.setTypeParser(1082, (value) => value);
 pg.types.setTypeParser(1114, (value) => new Date(`${String(value).replace(' ', 'T')}Z`).toISOString());
-pg.types.setTypeParser(1184, (value) => new Date(String(value).replace(' ', 'T')).toISOString());
+pg.types.setTypeParser(1184, (value) => {
+  // PostgreSQL devolve "2026-12-21 00:00:00+00"; após trocar o espaço por "T"
+  // o V8 rejeita offset "+00" sem minutos. Normaliza para "+00:00".
+  const text = String(value).trim().replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00');
+  const date = new Date(text);
+  if (Number.isNaN(date.getTime())) {
+    const fallback = new Date(String(value).trim());
+    if (!Number.isNaN(fallback.getTime())) return fallback.toISOString();
+    throw new RangeError(`Timestamp inválido recebido do PostgreSQL: ${value}`);
+  }
+  return date.toISOString();
+});
 
 export function nowIso() {
   return new Date().toISOString();

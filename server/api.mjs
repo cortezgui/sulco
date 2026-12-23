@@ -21,14 +21,19 @@ import {
   getAlbumDetail,
   getAlbumRowById,
   getAlbumRowBySlug,
+  getAlbumSummaries,
+  getAlbumSummariesByIds,
   getAlbumSummary,
   getAlbumSummaryById,
   getCatalogRows,
+  getEntriesByIds,
   getEntriesForAlbum,
   getEntry,
   getFeedItems,
+  getListSummaries,
   getListSummary,
   getUserCard,
+  getUserCards,
   parseJson,
   publicUser,
 } from './helpers.mjs';
@@ -215,9 +220,12 @@ async function computeUserStats(client, userId, year = null) {
   const allRows = allRowsRes.rows;
   const years = [...new Set(allRows.map((r) => String(r.listened_on).slice(0, 4)))].sort().reverse();
   const rows = year ? allRows.filter((r) => String(r.listened_on).startsWith(String(year))) : allRows;
+  const albumIds = [...new Set(rows.map((r) => r.album_id))];
+  const albums = await getAlbumSummariesByIds(client, albumIds, userId);
+  const albumMapById = new Map(albums.map((album) => [String(album.id), album]));
   const entries = [];
   for (const row of rows) {
-    const album = await getAlbumSummaryById(client, row.album_id, userId);
+    const album = albumMapById.get(String(row.album_id));
     if (album) entries.push({ row, album });
   }
   const uniqueAlbumIds = new Set(entries.map((e) => e.album.id));
@@ -360,15 +368,10 @@ async function computeUserStats(client, userId, year = null) {
 }
 
 async function getListAlbumsForUser(client, userId, viewerId, { includePrivate = false } = {}) {
-  const { rows } = includePrivate
+  const rows = includePrivate
     ? await client.query('SELECT * FROM public.lists WHERE user_id = $1 ORDER BY updated_at DESC', [userId])
     : await client.query('SELECT * FROM public.lists WHERE user_id = $1 AND is_public = true ORDER BY updated_at DESC', [userId]);
-  const out = [];
-  for (const row of rows) {
-    const summary = await getListSummary(client, row, viewerId);
-    if (summary) out.push(summary);
-  }
-  return out;
+  return getListSummaries(client, rows.rows, viewerId);
 }
 
 async function renumberList(client, listId) {
@@ -796,9 +799,7 @@ export function createApiRouter() {
       const viewerId = req.user?.id ?? null;
       const all = await withViewer(req, async (client) => {
         const rows = await getCatalogRows(client);
-        const out = [];
-        for (const row of rows) out.push(await getAlbumSummary(client, row, viewerId));
-        return out;
+        return getAlbumSummaries(client, rows, viewerId);
       });
       const facets = { genres: [], decades: [] };
       const genreCount = new Map();
@@ -881,8 +882,7 @@ export function createApiRouter() {
         const artist = artistRes.rows[0];
         if (!artist) throw apiError(404, 'Artista não encontrado.');
         const rows = await getCatalogRows(client);
-        const all = [];
-        for (const row of rows) all.push(await getAlbumSummary(client, row, viewerId));
+        const all = await getAlbumSummaries(client, rows, viewerId);
         const albums = all.filter(
           (album) =>
             album.mainArtists.some((a) => a.slug === artist.slug) ||
@@ -933,8 +933,7 @@ export function createApiRouter() {
       const tokens = normalizeForMatch(q).split(/\s+/).filter(Boolean);
       const payload = await withViewer(req, async (client) => {
         const rows = await getCatalogRows(client);
-        const all = [];
-        for (const row of rows) all.push(await getAlbumSummary(client, row, viewerId));
+        const all = await getAlbumSummaries(client, rows, viewerId);
 
         const scoredAlbums = all
           .map((album) => {
@@ -976,27 +975,22 @@ export function createApiRouter() {
           .slice(0, 6);
 
         const userRes = await client.query('SELECT * FROM public.users ORDER BY created_at ASC, username ASC');
-        const users = [];
-        for (const u of userRes.rows) {
-          if (tokens.every((t) => normalizeForMatch(`${u.username} ${u.display_name}`).includes(t))) {
-            users.push(await getUserCard(client, u, viewerId));
-            if (users.length >= 6) break;
-          }
-        }
+        const matchingUsers = userRes.rows.filter((u) =>
+          tokens.every((t) => normalizeForMatch(`${u.username} ${u.display_name}`).includes(t))
+        );
+        const users = await getUserCards(client, matchingUsers.slice(0, 6), viewerId);
 
         const listRes = await client.query('SELECT * FROM public.lists WHERE is_public = true ORDER BY updated_at DESC');
+        const listSummaries = await getListSummaries(client, listRes.rows, viewerId, { includeItems: false });
+        const listSummaryById = new Map(listSummaries.map((summary) => [String(summary.id), summary]));
         const listCandidates = [];
         for (const row of listRes.rows) {
-          const summary = await getListSummary(client, row, viewerId, { includeItems: false });
+          const summary = listSummaryById.get(String(row.id));
           if (!summary) continue;
           const haystack = `${row.title} ${row.description ?? ''} ${summary.owner?.displayName ?? ''} ${summary.owner?.username ?? ''}`;
           if (tokens.every((t) => normalizeForMatch(haystack).includes(t))) listCandidates.push(row);
         }
-        const lists = [];
-        for (const row of listCandidates.slice(0, 6)) {
-          const summary = await getListSummary(client, row, viewerId);
-          if (summary) lists.push(summary);
-        }
+        const lists = await getListSummaries(client, listCandidates.slice(0, 6), viewerId);
 
         return { q, albums: scoredAlbums, artists, users, lists };
       });
@@ -1010,8 +1004,7 @@ export function createApiRouter() {
       const viewerId = req.user?.id ?? null;
       const payload = await withViewer(req, async (client) => {
         const rows = await getCatalogRows(client);
-        const all = [];
-        for (const row of rows) all.push(await getAlbumSummary(client, row, viewerId));
+        const all = await getAlbumSummaries(client, rows, viewerId);
         const picks = [...all].sort(
           (a, b) => Number(b.editorialPick) - Number(a.editorialPick) || b.ratingsCount - a.ratingsCount
         );
@@ -1032,26 +1025,17 @@ export function createApiRouter() {
              - (CURRENT_DATE - de.listened_on) * 0.01) DESC
            LIMIT 4`
         );
-        const showcaseReviews = [];
-        for (const r of reviewRes.rows) {
-          const entry = await getEntry(client, r.id, viewerId);
-          if (entry) showcaseReviews.push(entry);
-        }
+        const entryMap = await getEntriesByIds(client, reviewRes.rows.map((r) => r.id), viewerId);
+        const showcaseReviews = reviewRes.rows
+          .map((r) => entryMap.get(String(r.id)))
+          .filter(Boolean);
 
         const listRes = await client.query('SELECT * FROM public.lists WHERE is_public = true');
-        const popularLists = [];
-        for (const row of listRes.rows) {
-          const summary = await getListSummary(client, row, viewerId);
-          if (summary) popularLists.push(summary);
-        }
+        const popularLists = await getListSummaries(client, listRes.rows, viewerId);
         popularLists.sort((x, y) => y.likesCount * 3 + y.albumCount - (x.likesCount * 3 + x.albumCount));
 
         const peopleRes = await client.query('SELECT * FROM public.users ORDER BY created_at ASC, username ASC');
-        const people = [];
-        for (const u of peopleRes.rows) {
-          const card = await getUserCard(client, u, viewerId);
-          if (card) people.push(card);
-        }
+        const people = await getUserCards(client, peopleRes.rows, viewerId);
         people.sort((a, b) => b.followersCount - a.followersCount || b.listenCount - a.listenCount);
 
         const genreMap = new Map();
@@ -1277,11 +1261,8 @@ export function createApiRouter() {
         const rows = rowsRes.rows;
         const years = [...new Set(rows.map((r) => String(r.listened_on).slice(0, 4)))].sort().reverse();
         const filtered = year ? rows.filter((r) => String(r.listened_on).startsWith(year)) : rows;
-        const entries = [];
-        for (const r of filtered) {
-          const entry = await getEntry(client, r.id, req.user.id);
-          if (entry) entries.push(entry);
-        }
+        const entryMap = await getEntriesByIds(client, filtered.map((r) => r.id), req.user.id);
+        const entries = filtered.map((r) => entryMap.get(String(r.id))).filter(Boolean);
         const uniqueAlbums = new Map();
         for (const entry of entries) if (entry.album) uniqueAlbums.set(entry.album.id, entry.album);
         const rated = entries.filter((e) => e.rating != null);
@@ -1329,11 +1310,8 @@ export function createApiRouter() {
       const payload = await withUser(req.user.id, async (client) => {
         const feed = await getFeedItems(client, req.user.id, { limit: 30 });
         const usersRes = await client.query('SELECT * FROM public.users WHERE id <> $1', [req.user.id]);
-        const suggestions = [];
-        for (const u of usersRes.rows) {
-          const card = await getUserCard(client, u, req.user.id);
-          if (card && !card.isFollowing) suggestions.push(card);
-        }
+        const cards = await getUserCards(client, usersRes.rows, req.user.id);
+        const suggestions = cards.filter((card) => card && !card.isFollowing);
         suggestions.sort((a, b) => b.followersCount - a.followersCount || b.listenCount - a.listenCount);
         return { ...feed, suggestions: suggestions.slice(0, 4) };
       });
@@ -1353,9 +1331,9 @@ export function createApiRouter() {
         const favRes = await client.query('SELECT album_id FROM public.favorites WHERE user_id = $1', [req.user.id]);
         const favIds = new Set(favRes.rows.map((r) => r.album_id));
         const rows = await getCatalogRows(client);
+        const allAlbums = await getAlbumSummaries(client, rows, req.user.id);
         const candidates = [];
-        for (const row of rows) {
-          const album = await getAlbumSummary(client, row, req.user.id);
+        for (const album of allAlbums) {
           if (!album || seen.has(album.id) || favIds.has(album.id) || album.userState?.want) continue;
           const score =
             album.genres.filter((g) => favGenres.has(g.slug)).length * 30 +
@@ -1379,29 +1357,31 @@ export function createApiRouter() {
         const favRes = await client.query('SELECT album_id FROM public.favorites WHERE user_id = $1 ORDER BY created_at DESC', [
           req.user.id,
         ]);
-        const favorites = [];
-        for (const r of favRes.rows) {
-          const album = await getAlbumSummaryById(client, r.album_id, req.user.id);
-          if (album) favorites.push(album);
-        }
         const wantRes = await client.query('SELECT album_id FROM public.want_to_listen WHERE user_id = $1 ORDER BY created_at DESC', [
           req.user.id,
         ]);
-        const want = [];
-        for (const r of wantRes.rows) {
-          const album = await getAlbumSummaryById(client, r.album_id, req.user.id);
-          if (album) want.push(album);
-        }
         const listenedRes = await client.query(
           `SELECT album_id, COUNT(*) AS listens, MAX(listened_on) AS last_listened
            FROM public.diary_entries WHERE user_id = $1 GROUP BY album_id ORDER BY last_listened DESC, MAX(id) DESC`,
           [req.user.id]
         );
-        const listened = [];
-        for (const r of listenedRes.rows) {
-          const album = await getAlbumSummaryById(client, r.album_id, req.user.id);
-          if (album) listened.push({ ...album, myListens: Number(r.listens), lastListenedOn: r.last_listened });
-        }
+        const albumIds = [
+          ...new Set([
+            ...favRes.rows.map((r) => r.album_id),
+            ...wantRes.rows.map((r) => r.album_id),
+            ...listenedRes.rows.map((r) => r.album_id),
+          ]),
+        ];
+        const albumSummaries = await getAlbumSummariesByIds(client, albumIds, req.user.id);
+        const albumMap = new Map(albumSummaries.map((album) => [String(album.id), album]));
+        const favorites = favRes.rows.map((r) => albumMap.get(String(r.album_id))).filter(Boolean);
+        const want = wantRes.rows.map((r) => albumMap.get(String(r.album_id))).filter(Boolean);
+        const listened = listenedRes.rows
+          .map((r) => {
+            const album = albumMap.get(String(r.album_id));
+            return album ? { ...album, myListens: Number(r.listens), lastListenedOn: r.last_listened } : null;
+          })
+          .filter(Boolean);
         return { favorites, want, listened };
       });
       res.json(payload);
@@ -1461,11 +1441,7 @@ export function createApiRouter() {
         } else {
           rows = (await client.query('SELECT * FROM public.lists WHERE is_public = true')).rows;
         }
-        const summaries = [];
-        for (const row of rows) {
-          const summary = await getListSummary(client, row, viewerId);
-          if (summary) summaries.push(summary);
-        }
+        const summaries = await getListSummaries(client, rows, viewerId);
         if (filter === 'popular') {
           summaries.sort(
             (a, b) =>
@@ -1723,12 +1699,7 @@ export function createApiRouter() {
              WHERE f.follower_id = $1 ORDER BY f.created_at DESC`,
             [userId]
           );
-    const cards = [];
-    for (const u of rows) {
-      const card = await getUserCard(client, u, viewerId);
-      if (card) cards.push(card);
-    }
-    return cards;
+    return getUserCards(client, rows, viewerId);
   }
 
   api.get(
@@ -1742,29 +1713,19 @@ export function createApiRouter() {
         const favRes = await client.query('SELECT album_id FROM public.favorites WHERE user_id = $1 ORDER BY created_at DESC', [
           row.id,
         ]);
-        const favorites = [];
-        for (const r of favRes.rows) {
-          const album = await getAlbumSummaryById(client, r.album_id, viewerId);
-          if (album) favorites.push(album);
-        }
+        const favorites = await getAlbumSummariesByIds(client, favRes.rows.map((r) => r.album_id), viewerId);
         const entryRes = await client.query(
           'SELECT id FROM public.diary_entries WHERE user_id = $1 ORDER BY listened_on DESC, id DESC LIMIT 12',
           [row.id]
         );
-        const entries = [];
-        for (const r of entryRes.rows) {
-          const entry = await getEntry(client, r.id, viewerId);
-          if (entry) entries.push(entry);
-        }
+        const entryMap = await getEntriesByIds(client, entryRes.rows.map((r) => r.id), viewerId);
+        const entries = entryRes.rows.map((r) => entryMap.get(String(r.id))).filter(Boolean);
         const reviewRes = await client.query(
           "SELECT id FROM public.diary_entries WHERE user_id = $1 AND review IS NOT NULL AND BTRIM(review) <> '' ORDER BY listened_on DESC, id DESC LIMIT 6",
           [row.id]
         );
-        const reviews = [];
-        for (const r of reviewRes.rows) {
-          const entry = await getEntry(client, r.id, viewerId);
-          if (entry) reviews.push(entry);
-        }
+        const reviewMap = await getEntriesByIds(client, reviewRes.rows.map((r) => r.id), viewerId);
+        const reviews = reviewRes.rows.map((r) => reviewMap.get(String(r.id))).filter(Boolean);
         const lists = await getListAlbumsForUser(client, row.id, viewerId, { includePrivate: card.isSelf });
         return {
           profile: card,
@@ -1825,11 +1786,7 @@ export function createApiRouter() {
         } else {
           rows = (await client.query('SELECT * FROM public.users')).rows;
         }
-        const cards = [];
-        for (const u of rows) {
-          const card = await getUserCard(client, u, viewerId);
-          if (card) cards.push(card);
-        }
+        const cards = await getUserCards(client, rows, viewerId);
         cards.sort(
           (a, b) =>
             b.followersCount - a.followersCount ||
