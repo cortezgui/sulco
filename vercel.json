@@ -29,7 +29,7 @@
   ],
   "functions": {
     "api/index.mjs": {
-      "includeFiles": ["data/albums.json", "data/catalog-report.json", "database/schema.sql"],
+      "includeFiles": "{data/albums.json,data/catalog-report.json,database/schema.sql}",
       "maxDuration": 30
     }
   }
