@@ -35,6 +35,7 @@
 | SEC-011 | Tela de redefinição aceitava sessão comum sem flag de recuperação | Vulnerabilidades de segurança | P3 | BAIXA | CORRIGIDO |
 | FUN-002 | `npm start` quebrava por import inválido em `server/index.mjs` | Bugs funcionais | P1 | ALTA | CORRIGIDO |
 | FUN-003 | `includeFiles` em array quebrava o deploy na Vercel | Bugs funcionais | P1 | ALTA | CORRIGIDO |
+| FUN-004 | Cadastro retorna 502 por falha de envio de e-mail de confirmação (SMTP Supabase) | Bugs funcionais | P1 | ALTA | PENDENTE |
 | PERF-001 | Consultas N+1 deixavam a API lenta sobre o pooler do Supabase | Problemas de desempenho | P2 | MÉDIA | CORRIGIDO |
 | DB-001 | Parser de `timestamptz` rejeitava offset `+00` do PostgreSQL | Problemas de banco de dados | P1 | ALTA | CORRIGIDO |
 
@@ -85,6 +86,21 @@
 - **Testes realizados:** `vercel --prod --yes` concluído; produção `https://sulco-three.vercel.app` validada ao vivo
   (frontend, `/api/health`, `/api/albums`, `/api/landing`, login/logout, Storage).
 - **Estado atual:** CORRIGIDO
+
+### FUN-004 — Cadastro retorna 502 por falha de envio de e-mail de confirmação (SMTP Supabase)
+
+- **Data de identificação:** 2026-12-23
+- **Categoria:** Bugs funcionais · **Prioridade:** P1 · **Gravidade:** ALTA
+- **Descrição:** `POST /api/auth/register` em produção retorna `502 {"error":"Não foi possível criar a conta agora.","code":"auth_error"}`.
+  A chamada direta ao endpoint de cadastro do GoTrue (`/auth/v1/signup`) retorna
+  `500 {"code":500,"error_code":"unexpected_failure","msg":"Error sending confirmation email"}`; nenhum registro é
+  criado em `auth.users` nem em `public.users`.
+- **Localização:** configuração de SMTP/Auth no painel do Supabase (GoTrue); rota `server/api.mjs` (`/auth/register`) apenas propaga o erro como 502.
+- **Como reproduzir:** `POST https://sulco-three.vercel.app/api/auth/register` com e-mail válido e senha forte; ou `POST /auth/v1/signup` diretamente com a anon key.
+- **Impacto:** impossibilita cadastro real de novos usuários e, consequentemente, entrega real dos e-mails de confirmação e recuperação de senha.
+- **Solução aplicada:** pendente — configurar/validar o SMTP próprio no painel do Supabase (host, porta, usuário, senha, remetente verificado, toggle de SMTP customizado) e confirmar os templates com `token_hash` para `/api/auth/confirm`. Não há token de gerenciamento do Supabase no ambiente para alterar/verificar o painel.
+- **Testes realizados:** cadastro real em produção (502; direto no GoTrue 500 `unexpected_failure`); os demais fluxos foram validados em produção com tokens da Admin API (`/api/auth/confirm` `signup` e `recovery`, `/api/auth/reset-password`, login com senha nova e rejeição da antiga, logout), e `forgot-password`/`resend-confirmation` respondem 200 genérico. Usuário temporário removido e contagens restauradas.
+- **Estado atual:** PENDENTE (aguardando configuração de SMTP no painel do Supabase)
 
 ---
 

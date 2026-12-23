@@ -3,6 +3,17 @@
 Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato segue, de modo simplificado,
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [2026-12-23] — Push, deploy automático e validação dos fluxos de Auth
+
+### Adicionado
+
+- **Push e auto-deploy:** commits locais enviados ao `origin/main` (`569750b` e seguintes). O projeto Vercel `sulco` já estava conectado ao GitHub `cortezgui/sulco` (`Production Branch: main`); o push disparou deployment automático de produção (`READY`). `vercel git connect` confirmou a conexão existente.
+- **Validação de Auth em produção (com tokens reais da Admin API):** `GET /api/auth/confirm?token_hash=...&type=signup` → 302 `/` com cookie `HttpOnly; Secure; SameSite=Lax` e perfil criado; login por username/senha → 200; logout limpa o cookie; `type=recovery` → 302 `/redefinir-senha`, `/api/auth/me` com `recovery:true`; `POST /api/auth/reset-password` → 200, flag removida, senha antiga rejeitada (401) e login com a nova aceito (200); `forgot-password` e `resend-confirmation` → 200 com mensagem genérica. Usuário temporário removido; contagens restauradas (12 perfis/12 auth users/176 audições/12 listas).
+
+### Identificado / pendente
+
+- **`FUN-004` — cadastro real bloqueado por falha de SMTP no Supabase:** `POST /api/auth/register` retorna `502 auth_error`; chamada direta ao GoTrue retorna `500 unexpected_failure "Error sending confirmation email"` e nenhum usuário é criado. É necessário configurar/validar o SMTP próprio no painel do Supabase e repetir o cadastro com e-mail real para validar também a entrega e os templates com `token_hash`. Detalhes em `BUGS_AND_SECURITY.md` e `DEPLOYMENT.md` §0.
+
 ## [2026-12-23] — Supabase real + Vercel integrados em produção
 
 ### Adicionado
@@ -23,8 +34,8 @@ Todas as mudanças relevantes do projeto Sulco são registradas aqui. O formato 
 
 ### Pendências e limitações
 
-- **Painel do Supabase:** confirmar Site URL/Redirect URLs (`https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`), templates de e-mail com `token_hash` para `/api/auth/confirm` e SMTP próprio; os fluxos reais de cadastro/confirmação/recuperação ainda não foram testados ponta a ponta.
-- **Deploy automático por Git:** o projeto Vercel não está conectado ao repositório (`vercel git connect`); publicar via CLI/painel até conectar.
+- **Painel do Supabase / SMTP:** SMTP próprio ainda não funcional em 2026-12-23 (ver `FUN-004` e seção acima); configurar/validar antes de liberar cadastros reais. Confirmar também Site URL/Redirect URLs (`https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`) e templates com `token_hash`.
+- **Deploy automático por Git:** pendência resolvida em 2026-12-23 — repositório conectado e auto-deploy validado (ver seção acima).
 - **Logout e JWT:** o logout limpa o cookie e revoga o refresh token, mas o access token JWT já emitido continua válido até expirar se for reenviado manualmente (comportamento stateless do Supabase Auth).
 - **Cache de CDN:** a URL pública de um avatar removido pode continuar retornando 200 por algum tempo devido ao cache da CDN; o objeto já foi removido do bucket.
 

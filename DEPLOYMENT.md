@@ -31,13 +31,22 @@ gerenciador de senhas.
   anônimo recebe 404 na lista privada; upload de avatar no Storage (200 e URL pública acessível), MIME inválido
   rejeitado (400) e remoção limpa o bucket; logout limpa o cookie e revoga o refresh token no Supabase
   (grant_type=refresh_token retorna 400). Usuário temporário e avatar foram removidos ao final.
-- **Pendências manuais no painel do Supabase (sem token de gerenciamento no ambiente):** conferir
-  **Authentication → URL Configuration** (Site URL `https://sulco-three.vercel.app`; Redirect URLs
-  `https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`), templates de
-  e-mail com `token_hash` apontando para `/api/auth/confirm` (§3.4) e SMTP próprio. Os fluxos reais de
-  cadastro, confirmação de e-mail e recuperação de senha só ficam completos depois disso.
-- **Deploy automático por Git:** o repositório ainda não está conectado ao projeto Vercel (`vercel git connect`);
-  até conectar, publique com `vercel --prod --yes` ou pelo painel.
+- **Validação de Auth em produção (2026-12-23, continuação):** com token gerado pela Admin API do Supabase,
+  `GET /api/auth/confirm?token_hash=...&type=signup` redirecionou para `/` com cookie `HttpOnly; Secure; SameSite=Lax`
+  e perfil visível; `type=recovery` redirecionou para `/redefinir-senha` com `recovery:true` em `/api/auth/me`;
+  `POST /api/auth/reset-password` respondeu 200, removeu a flag de recuperação, a senha antiga passou a retornar 401
+  e o login com a nova retornou 200. `POST /api/auth/forgot-password` e `POST /api/auth/resend-confirmation`
+  responderam 200 com mensagem genérica (sem enumeração). Usuário temporário removido; contagens restauradas.
+- **Pendência bloqueante (2026-12-23):** o cadastro real via `POST /api/auth/register` retorna 502 porque o Supabase
+  Auth falha ao enviar o e-mail de confirmação. A chamada direta ao GoTrue retornou
+  `500 unexpected_failure "Error sending confirmation email"` (`error_id` registrado no log do teste) e nenhum
+  usuário foi criado. É preciso configurar/validar o **SMTP próprio** no painel do Supabase (host, porta, usuário,
+  senha, remetente verificado e toggle de SMTP customizado) e repetir o cadastro com um e-mail real. Sem SMTP não foi
+  possível verificar a entrega/templates das mensagens; confirmar também Site URL/Redirect URLs e templates com
+  `token_hash` para `/api/auth/confirm` (§3.4).
+- **Deploy automático por Git:** repositório `cortezgui/sulco` conectado ao projeto Vercel (`Production Branch: main`);
+  push para `main` em 2026-12-23 disparou deploy automático de produção (READY). Alterações de variáveis de ambiente
+  na Vercel ainda exigem novo deploy (push ou `vercel --prod --yes`).
 
 ## 1. Arquitetura
 

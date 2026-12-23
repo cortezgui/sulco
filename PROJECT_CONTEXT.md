@@ -22,10 +22,10 @@
   (inclui `tests/db-parsers.test.mjs`; `rls` 8, `security` 8, `import` 10, `import-pg` 4, `seed-pg` 3,
   `catalog` demais) · `npm run catalog:validate` 0 erros/0 duplicatas ·
   `node scripts/import-catalog-pg.mjs --report-only` ok.
-- **Repositório:** git em `main`; `origin/main` = `6135a49`; commits locais `bffb6e2` (parsers/import/consultas em
-  lote) e `f42c397` (`vercel.json`) e os commits de documentação ainda **sem push**; a produção foi publicada via
-  CLI a partir do diretório local. O projeto Vercel não está conectado ao GitHub para deploy automático
-  (`vercel git connect`).
+- **Repositório:** git em `main`; `origin/main` sincronizado (push em 2026-12-23); commits `bffb6e2` (parsers/
+  import/consultas em lote), `f42c397` (`vercel.json`) e documentação enviados. O projeto Vercel `sulco` está
+  conectado ao repositório GitHub `cortezgui/sulco` (`Production Branch: main`) e o push disparou deploy automático de
+  produção (READY).
 - **Segredos:** `.env.local` contém as chaves do projeto Supabase real (não versionado; nenhum valor foi lido ou
   impresso) e as variáveis equivalentes foram cadastradas na Vercel (Production/Preview), com
   `SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_DB_URL` marcadas como sensitive. O arquivo `senha supabase.txt` não
@@ -163,7 +163,7 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 - **Faixas:** NFC em tudo; sufixos de remaster removidos na exibição (`Abbey Road`, `Rumours`, `Tropicália`), “Cordao”→“Cordão” em `Construção`, marcadores genuínos mantidos; posições 1..n achatando discos; `duration_ms = round(duration*1000)`; `tracks` em `manual_fields` onde títulos mudaram (4 álbuns).
 - **Campos Spotify:** `null` + `spotify_url_status: "nao_verificado"`; UI mostra “Buscar no Spotify” e explica a limitação.
 - **Dados sociais (seed Supabase real):** 12 personas sintéticas (Marina, Rafa, Bia, Theo, **Lua** — username `lua` para cumprir mínimo de 3 caracteres, Caio, Nina, Pedro, Duda, Malu, Gustavo, Yasmin); 176 audições/57 resenhas, 70 favoritos, 53 “quero ouvir”, 12 listas (78 itens; 11 públicas + 1 privada), 53 follows, 399 curtidas em resenhas, 57 em listas. Seed SQLite legado (`scripts/seed-social.mjs`); seed Supabase (`scripts/seed-supabase.mjs`, contas `<username>@sulco.demo` via Admin API, com senhas aleatórias quando a demo está desligada). `--force` trunca dados sociais mantendo catálogo — **não usar com usuários reais**.
-- **Auth em produção:** confirmação de e-mail obrigatória via Supabase Auth + SMTP próprio; templates com `token_hash` para `/api/auth/confirm`; senha mínima 10 e máxima 72 (bcrypt) com blocklist; recuperação/alteração de senha; logout global e encerramento de outras sessões; demo desligada automaticamente em produção e oculta no frontend.
+- **Auth em produção:** confirmação de e-mail obrigatória via Supabase Auth + SMTP próprio; templates com `token_hash` para `/api/auth/confirm`; senha mínima 10 e máxima 72 (bcrypt) com blocklist; recuperação/alteração de senha; logout global e encerramento de outras sessões; demo desligada automaticamente em produção e oculta no frontend. Em 2026-12-23, confirmação/redefinição/recuperação foram validadas em produção com tokens da Admin API; o envio real de e-mail está bloqueado até o SMTP próprio ser configurado/validado (`Error sending confirmation email` no GoTrue).
 - **Avatares:** bucket público `avatars`, limite 2 MB, JPEG/PNG/WebP, validação de magic bytes no servidor, upload binário direto, remoção do anterior; campos `avatar_path`/`avatar_color`; fallback de iniciais com cor.
 - **Capas de álbum:** continuam na CDN Deezer (`cover_xl`), sem cópia no Storage (economia de cota/egress e direitos).
 - **Frontend:** 20 páginas (17 originais + `ConfirmEmailPage`, `ForgotPasswordPage`, `ResetPasswordPage`); landing com “Entrar como demonstração” apenas quando `demoEnabled`; modais acessíveis; toasts; estados vazios; layout responsivo; `usePageTitle`; fallback visual de capa; modal “Conta e segurança” no perfil.
@@ -171,9 +171,21 @@ Lista completa, tabela de datas e conflitos: `docs/RELATORIO_CATALOGO.md` e `dat
 ## Limitações
 
 - **Supabase real testado e operacional (2026-12-23):** projeto `uruqmdpdavpmyxpqycbl` com migrations aplicadas, RLS ativa em todas as tabelas públicas e em `storage.objects`, bucket `avatars` público (2 MB, JPEG/PNG/WebP, 4 policies), catálogo importado (40 álbuns), seed social carregado e Auth Admin/Storage API funcionando. Validados localmente e em produção: login/logout, escrita autenticada com RLS, lista privada invisível para anônimos, avatar no Storage, parser de `timestamptz`.
-- **Pendências manuais no painel do Supabase:** confirmar **Site URL** (`https://sulco-three.vercel.app`), **Redirect URLs** (`https://sulco-three.vercel.app/**`, `http://localhost:5173/**`, `http://localhost:8787/**`) e templates de e-mail com `token_hash` apontando para `/api/auth/confirm`. Os fluxos reais de cadastro/confirmação de e-mail e recuperação de senha ainda não foram testados ponta a ponta porque dependem de SMTP/inbox.
-- **SMTP:** configurar/confirmar provedor próprio no Supabase; o SMTP embutido tem limite baixo e só entrega para membros do projeto. As URLs/templates acima e o SMTP ficam no painel e não foram alterados pelo assistente (sem token de gerenciamento no ambiente).
-- **Deploy automático por Git:** a Vercel não está conectada ao repositório GitHub (`vercel git connect`); a produção foi publicada via `vercel --prod` a partir do diretório local. Commits locais `bffb6e2` e `f42c397` + documentação ainda não foram enviados ao `origin/main` (`6135a49`). Alterações de env na Vercel exigem novo deploy.
+- **Pendência de Auth/SMTP em produção (2026-12-23):** o cadastro real (`POST /api/auth/register`) falha com 502
+  porque o Supabase Auth retorna `Error sending confirmation email` ao tentar enviar o e-mail de confirmação (a
+  chamada direta ao GoTrue retorna 500 `unexpected_failure`; nenhum usuário é criado). É necessário configurar um
+  **SMTP próprio funcional** no painel do Supabase e repetir o cadastro; os endpoints `forgot-password` e
+  `resend-confirmation` respondem 200 genérico. Os fluxos de confirmação (`signup`), recuperação (`recovery`),
+  redefinição de senha e login com a nova senha foram validados em produção usando tokens gerados pela Admin API
+  (`/api/auth/confirm` + `/api/auth/reset-password`), sem depender da entrega do e-mail.
+- **SMTP:** configurar/confirmar provedor próprio no Supabase (host, porta, usuário, senha, remetente verificado e
+  toggle de SMTP customizado); o SMTP embutido tem limite baixo e não entrega para destinatários fora do projeto.
+  As URLs/templates de e-mail também precisam usar `token_hash` apontando para `/api/auth/confirm` (Site URL
+  `https://sulco-three.vercel.app`; Redirect URLs `https://sulco-three.vercel.app/**`, `http://localhost:5173/**`,
+  `http://localhost:8787/**`).
+- **Deploy automático por Git:** conectado — repositório `cortezgui/sulco`, `Production Branch: main`; push em
+  `main` dispara deploy automático de produção (validado em 2026-12-23). Alterações de variáveis de ambiente na Vercel
+  ainda exigem novo deploy/push.
 - **Logout:** limpa o cookie e revoga o refresh token no Supabase; o access token JWT stateless já emitido continua válido até expirar se for reenviado manualmente. A URL pública de um avatar removido pode continuar em cache na CDN por um período, embora o objeto já tenha sido apagado do bucket.
 - **Planos gratuitos:** Vercel Hobby é para projetos pessoais/não comerciais; Supabase Free pode pausar após ~7 dias sem atividade, não inclui backups automáticos/PITR e tem ~500 MB de banco/~1 GB de Storage. Detalhes e upgrade em `DEPLOYMENT.md`.
 - **`seed-supabase --force`:** apaga todos os perfis e dados sociais (`TRUNCATE ... public.users CASCADE`), inclusive de usuários reais; usar somente em ambiente sem usuários reais.

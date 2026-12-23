@@ -119,7 +119,10 @@ solução de problemas — está em [`DEPLOYMENT.md`](DEPLOYMENT.md).
 **Em produção (`https://sulco-three.vercel.app`, verificada em 2026-12-23):** projeto Vercel `sulco` com as
 variáveis do Supabase real (`uruqmdpdavpmyxpqycbl`, pooler `aws-2-us-east-1.pooler.supabase.com:6543`), catálogo de
 40 álbuns e seed social de 12 personas sintéticas; login por cookie `HttpOnly; Secure; SameSite=Lax`, listas privadas
-inacessíveis a anônimos, avatar no Storage e logout com revogação do refresh token validados ao vivo.
+inacessíveis a anônimos, avatar no Storage e logout com revogação do refresh token validados ao vivo. Deploy automático
+por Git ativo (`cortezgui/sulco`, branch `main`). **Pendência:** configurar/validar o SMTP próprio no Supabase — o
+cadastro real está retornando 502 porque o GoTrue falha com `Error sending confirmation email`; confirmação,
+recuperação e redefinição de senha já foram validadas com tokens da Admin API.
 
 ```bash
 # resumo (detalhes e ordem exata em DEPLOYMENT.md)
