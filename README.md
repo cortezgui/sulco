@@ -1,4 +1,4 @@
-# Sulco — sua vida em discos.
+# Sulco
 
 Plataforma web full-stack de catalogação musical dedicada a **álbuns**: descubra discos com dados verificáveis,
 registre audições com estrelas e resenhas, monte listas, favorite álbuns, siga outros ouvintes, acompanhe um feed
